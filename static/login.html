@@ -1,0 +1,1166 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="stylesheet" href="/static/cloud-workspace.css?v=product1">
+<link rel="stylesheet" href="/static/cloud-billing.css?v=product1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign In | Dispatchly TMS</title>
+<link rel="icon" type="image/png" href="/static/assets/original-truck-mark.png">
+<style>
+
+* { box-sizing: border-box; }
+
+body:not(.cloud-active) {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #eff5fc;
+  color: #102a4b;
+  font: 15px system-ui, Arial, sans-serif;
+}
+
+#login-panel {
+  width: min(440px, 94vw);
+  background: white;
+  padding: 32px;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px #0b2c5218;
+}
+
+#login-panel .logo {
+  display: block;
+  width: 175px;
+  max-width: 100%;
+  margin: 0 auto 12px;
+}
+
+#login-panel h1 {
+  font-size: 22px;
+  margin: 12px 0 6px;
+}
+
+#login-panel p {
+  color: #62758c;
+  line-height: 1.5;
+}
+
+#login-panel label {
+  display: block;
+  font-weight: 650;
+  margin: 18px 0 6px;
+}
+
+#login-panel input,
+#login-panel select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd8e7;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+#login-panel button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 18px;
+  background: #126cce;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+#login-panel button:disabled { opacity: .5; }
+
+#login-panel button.secondary {
+  background: #eaf2fc;
+  color: #124b83;
+}
+
+#login-panel .message {
+  min-height: 22px;
+  font-size: 14px;
+  color: #b22222;
+  overflow-wrap: anywhere;
+}
+
+.hidden,
+#login-panel[hidden],
+#cloud-shell[hidden] {
+  display: none !important;
+}
+
+body.cloud-active {
+  display: block;
+  margin: 0;
+  min-height: 100vh;
+  background: #f4f7fb;
+}
+
+#cloud-shell .top-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+#cloud-shell #cloud-agencies {
+  min-width: 190px;
+  max-width: 260px;
+}
+
+#cloud-shell .cloud-hero {
+  padding: 30px;
+  margin-bottom: 20px;
+  min-height: 190px;
+  background:
+    radial-gradient(circle at 90% 20%, #e4f5ff, transparent 35%),
+    white;
+}
+
+#cloud-shell .cloud-hero h2 {
+  font-size: 25px;
+  margin: 12px 0;
+  color: #123a60;
+}
+
+#cloud-shell .cloud-hero p {
+  color: #718ca5;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#cloud-shell .cloud-readonly {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: #e7f3ff;
+  color: #0878ce;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+#cloud-shell .cloud-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 22px 0 12px;
+}
+
+#cloud-shell .cloud-section-head h3 {
+  margin: 0;
+}
+
+#cloud-shell .cloud-footnote {
+  color: #8196aa;
+  font-size: 11px;
+  margin-top: 14px;
+}
+
+@media (max-width: 760px) {
+  #cloud-shell .topbar {
+    height: auto;
+    min-height: 70px;
+    padding: 12px;
+  }
+
+  #cloud-shell #cloud-agencies {
+    min-width: 130px;
+    max-width: 190px;
+  }
+}
+
+</style>
+<link rel="stylesheet" href="/static/cloud-final.css?v=product1">
+<link rel="stylesheet" href="/static/cloud-platform.css?v=product2">
+<link rel="stylesheet" href="/static/auth.css?v=1">
+<link rel="stylesheet" href="/static/cloud-product.css?v=2">
+</head>
+<body class="dispatchly-auth">
+<div id="auth-intro">
+  <div class="auth-intro-brand"><img src="/static/assets/original-truck-mark.png" alt=""><span>Dispatchly TMS</span></div>
+  <div class="auth-intro-copy">
+    <h2>Smarter Dispatch.<br>Seamless Operations.</h2>
+    <p>Manage loads, coordinate carriers, and handle dispatch billing in one workspace.</p>
+  </div>
+</div>
+
+<main class="panel" id="login-panel">
+  <img class="logo"
+       src="/static/assets/original-logo-crop.png"
+       alt="Dispatchly TMS">
+  <p id="message" class="message" role="status" aria-live="polite"></p>
+
+  <section id="sign-in">
+    <div class="auth-tabs" role="group" aria-label="Account access"><button id="auth-signin-tab" type="button" class="active" aria-pressed="true">Sign in</button><button id="auth-signup-tab" type="button" aria-pressed="false">Sign up</button></div>
+    <h1 id="auth-heading">Sign in to Dispatchly</h1><p id="auth-subtitle">Access your agency workspace.</p>
+    <form id="form"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required maxlength="254" placeholder="you@company.com">
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required maxlength="128">
+      <div id="signup-details" hidden>
+        <label for="signup-name">Full name</label><input id="signup-name" autocomplete="name" minlength="2" maxlength="100" disabled>
+        <label for="signup-company">Company name</label><input id="signup-company" autocomplete="organization" minlength="2" maxlength="120" disabled>
+        <label for="signup-title">Job title (optional)</label><input id="signup-title" autocomplete="organization-title" maxlength="80" disabled>
+      </div>
+      <button id="login" type="submit">Sign in</button></form>
+    <div class="auth-secondary-actions">
+      <button id="resend-confirmation" type="button" class="secondary">Resend verification email</button>
+      <button id="open-password-reset" type="button" class="secondary" hidden>Forgot password?</button>
+    </div>
+  </section>
+  <section id="password-reset" hidden aria-labelledby="reset-heading">
+    <h1 id="reset-heading">Reset your password</h1>
+    <p>We’ll email you a reset code. Enter the latest code here to choose a new password.</p>
+    <form id="password-reset-form">
+      <label for="reset-email">Account email</label>
+      <input id="reset-email" type="email" autocomplete="username" required maxlength="254">
+      <button id="reset-send" type="button" class="secondary">Email a reset code</button>
+      <label for="reset-code">Reset code</label>
+      <input id="reset-code" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6,10}" maxlength="10">
+      <label for="reset-password">New password</label>
+      <input id="reset-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+      <label for="reset-password-confirm">Confirm new password</label>
+      <input id="reset-password-confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+      <button id="reset-submit" type="submit">Update password</button>
+    </form>
+    <button id="reset-cancel" type="button" class="secondary">Back to sign in</button>
+  </section>
+  <section id="onboarding" aria-labelledby="onboarding-heading" hidden>
+    <h1 id="onboarding-heading">Set up your workspace</h1><p id="onboarding-description">Apply for a new agency or join a team with an invitation.</p>
+    <div id="membership-status" hidden></div><button type="button" id="onboard-refresh" class="secondary" hidden>Check access status</button>
+    <form id="create-agency" class="auth-option"><h2>Apply for a workspace</h2><label for="new-agency-name">Agency name</label><input id="new-agency-name" autocomplete="organization" required minlength="2" maxlength="120"><button type="submit">Submit application</button></form>
+    <form id="accept-invite" class="auth-option"><h2>Join an existing agency</h2><label for="invite-code">Invitation code</label><input id="invite-code" required pattern="[0-9a-f]{64}" maxlength="64" autocomplete="off" spellcheck="false" aria-describedby="invite-instructions"><p id="invite-instructions">Use the code your agency administrator shared with you.</p><button type="submit" class="secondary">Join agency</button></form>
+    <div class="auth-secondary-actions"><button type="button" id="onboard-logout" class="secondary">Sign out</button></div>
+  </section>
+  <section id="signed-in" hidden><p id="who"></p><select id="agency" aria-label="Agency"></select><p id="role"></p><button type="button" id="check">Check access</button><button type="button" id="logout">Sign out</button></section>
+
+</main>
+
+<!-- Agency workspace -->
+<div id="cloud-shell" class="shell" hidden>
+
+  <aside class="rail" aria-label="Workspace navigation">
+    <div class="workspace-brand">
+    <button class="brand-icon" id="cloud-home"
+            type="button" title="Dashboard" aria-label="Go to dashboard">
+      <img
+        src="/static/assets/original-truck-mark.png"
+        alt="Dispatchly">
+    </button>
+
+    <div class="final-brand-name">Dispatchly <small>TMS</small></div>
+    </div>
+
+    <button id="cloud-menu-toggle" class="btn workspace-menu-toggle" type="button"
+            aria-expanded="false" aria-controls="cloud-nav">Menu</button>
+
+    <nav id="cloud-nav" class="rail-nav" aria-label="Workspace"></nav>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="crumbs">
+        <span>Dispatchly TMS</span>
+        <span class="sep">›</span>
+        <strong id="cloud-breadcrumb">Dashboard</strong>
+      </div>
+
+      <div class="top-actions">
+        <div class="global-search" id="cloud-search-box" hidden>
+          <span class="search-ico" aria-hidden="true">⌕</span>
+          <input
+            id="cloud-search"
+            type="search"
+            aria-label="Search this page">
+        </div>
+
+        <select
+          class="field-select"
+          id="cloud-agencies"
+          aria-label="Switch agency">
+        </select>
+
+        <button class="btn small" id="cloud-refresh"
+                type="button">Refresh</button>
+
+        <details class="workspace-account" id="cloud-account-menu">
+          <summary class="btn small">My Account</summary>
+          <div class="workspace-account-panel">
+            <span id="cloud-account-email" hidden></span>
+            <button class="btn small" type="button" data-cloud-page="settings">Settings</button>
+            <button class="btn small" id="cloud-platform-return" type="button" hidden>Platform Administration</button>
+            <button class="btn small" id="cloud-signout" type="button">Sign Out</button>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main id="cloud-page-root"
+          class="page-root" tabindex="-1">
+    </main>
+  </div>
+
+<!-- Cloud Carrier Management Dialog -->
+<dialog id="cloud-carrier-dialog"
+        class="cloud-carrier-dialog"
+        aria-labelledby="cloud-carrier-title">
+
+  <form id="cloud-carrier-form">
+    <div class="cloud-carrier-heading">
+      <div>
+        <p class="cloud-carrier-eyebrow" hidden></p>
+        <h2 id="cloud-carrier-title">Add Carrier</h2>
+        <p id="cloud-carrier-context">
+          Register a carrier for your selected agency.
+        </p>
+      </div>
+      <button type="button" id="cloud-carrier-cancel"
+              class="cloud-carrier-close"
+              aria-label="Close form">×</button>
+    </div>
+
+    <fieldset id="cloud-carrier-identity"
+              class="cloud-carrier-identity">
+      <legend>Carrier information</legend>
+
+      <label for="cloud-carrier-name">
+        Legal company name *
+      </label>
+      <input id="cloud-carrier-name"
+             type="text" minlength="2" maxlength="160"
+             required autocomplete="organization"
+             placeholder="Example Trucking LLC">
+
+      <div class="cloud-carrier-fields">
+        <div>
+          <label for="cloud-carrier-usdot">
+            USDOT Number
+          </label>
+          <input id="cloud-carrier-usdot" type="text"
+                 maxlength="25" placeholder="1234567">
+        </div>
+
+        <div>
+          <label for="cloud-carrier-mc">
+            MC Number
+          </label>
+          <input id="cloud-carrier-mc" type="text"
+                 maxlength="25" placeholder="765432">
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="cloud-carrier-pricing">
+      <h3>Dispatch fee agreement</h3>
+      <p>
+        Choose either percentage-based dispatching or a
+        flat weekly fee. These charges are not combined.
+      </p>
+
+      <label for="cloud-carrier-fee-type">
+        Pricing method *
+      </label>
+      <select id="cloud-carrier-fee-type" required>
+        <option value="percentage">Percentage of gross</option>
+        <option value="flat">Flat weekly fee</option>
+      </select>
+
+      <div id="cloud-carrier-percentage-group">
+        <label for="cloud-carrier-percentage">
+          Dispatch percentage (%) *
+        </label>
+        <input id="cloud-carrier-percentage"
+               type="number" min="0.01" max="25"
+               step="0.01" value="6.00" required>
+        <small>Example: 7.00 means 7% of gross revenue.</small>
+      </div>
+
+      <div id="cloud-carrier-flat-group" hidden>
+        <label for="cloud-carrier-flat">
+          Flat weekly fee (USD) *
+        </label>
+        <input id="cloud-carrier-flat"
+               type="number" min="0.01" max="100000"
+               step="0.01" value="300.00">
+        <small>Example: 300.00 means $300 per week.</small>
+      </div>
+    </div>
+
+    <p id="cloud-carrier-error" class="cloud-carrier-error"
+       role="alert" hidden></p>
+
+    <div class="cloud-carrier-actions">
+      <button type="button" id="cloud-carrier-dismiss"
+              class="cloud-carrier-secondary">
+        Cancel
+      </button>
+      <button type="submit" id="cloud-carrier-save"
+              class="cloud-carrier-primary">
+        Save Carrier
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="cloud-carrier-access-dialog"
+        class="cloud-carrier-dialog carrier-access-dialog"
+        aria-labelledby="cloud-carrier-access-title">
+  <div class="cloud-carrier-heading">
+    <div>
+      <h2 id="cloud-carrier-access-title">Mobile App Access</h2>
+      <p data-app-access="company"></p>
+    </div>
+    <button type="button" class="cloud-carrier-close" data-app-access="close"
+            aria-label="Close mobile app access">×</button>
+  </div>
+  <form data-app-access="form">
+    <label for="cloud-carrier-access-email">Verified carrier email</label>
+    <p>The carrier must register and verify this email in Dispatchly Carrier before you grant access.</p>
+    <input id="cloud-carrier-access-email" data-app-access="email"
+           type="email" required maxlength="254" autocomplete="off"
+           placeholder="name@example.com">
+    <div class="cloud-carrier-actions">
+      <button type="button" class="cloud-carrier-secondary" data-app-access="refresh">Refresh</button>
+      <button type="submit" class="cloud-carrier-primary" data-app-access="grant">Grant access</button>
+    </div>
+  </form>
+  <p data-app-access="notice" role="status"></p>
+  <p data-app-access="error" class="cloud-carrier-error" role="alert"></p>
+  <section aria-labelledby="cloud-carrier-linked-accounts">
+    <h3 id="cloud-carrier-linked-accounts">Linked accounts</h3>
+    <ul data-app-access="accounts"></ul>
+  </section>
+  <section aria-labelledby="cloud-carrier-access-history">
+    <h3 id="cloud-carrier-access-history">Access history</h3>
+    <ul data-app-access="history"></ul>
+  </section>
+</dialog>
+
+<!-- Task 6C.3D — Add/Edit Broker dialog -->
+<dialog id="cloud-broker-dialog"
+        class="cloud-broker-dialog"
+        aria-labelledby="cloud-broker-title">
+
+  <form id="cloud-broker-form">
+    <div class="cloud-broker-heading">
+      <div>
+        <p class="cloud-broker-eyebrow" hidden></p>
+        <h2 id="cloud-broker-title">Add Broker</h2>
+        <p id="cloud-broker-context">
+          Register a broker for your selected agency.
+        </p>
+      </div>
+
+      <button type="button"
+              id="cloud-broker-close"
+              class="cloud-broker-close"
+              aria-label="Close dialog">×</button>
+    </div>
+
+    <div class="cloud-broker-fields">
+      <label for="cloud-broker-name">
+        Broker company name *
+      </label>
+      <input id="cloud-broker-name"
+             type="text"
+             minlength="2"
+             maxlength="160"
+             required
+             placeholder="Example Logistics LLC">
+
+      <label for="cloud-broker-mc">
+        MC Number
+      </label>
+      <input id="cloud-broker-mc"
+             type="text"
+             maxlength="25"
+             placeholder="123456">
+
+      <label for="cloud-broker-email">
+        Email Address
+      </label>
+      <input id="cloud-broker-email"
+             type="email"
+             maxlength="254"
+             placeholder="dispatch@example.com">
+
+      <label for="cloud-broker-phone">
+        Phone Number
+      </label>
+      <input id="cloud-broker-phone"
+             type="tel"
+             maxlength="40"
+             placeholder="(555) 010-1234">
+    </div>
+
+    <p id="cloud-broker-error"
+       class="cloud-broker-error"
+       role="alert"
+       hidden></p>
+
+    <div class="cloud-broker-actions">
+      <button id="cloud-broker-cancel"
+              type="button"
+              class="cloud-broker-secondary">
+        Cancel
+      </button>
+
+      <button id="cloud-broker-save"
+              type="submit"
+              class="cloud-broker-primary">
+        Save Broker
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Task 6C.3E-B — Add/Edit Load -->
+
+<dialog id="cloud-load-dialog"
+        class="cloud-broker-dialog cloud-load-dialog"
+        aria-labelledby="cloud-load-title">
+
+  <form id="cloud-load-form">
+
+    <div class="cloud-broker-heading">
+      <div>
+        <p class="cloud-broker-eyebrow" hidden></p>
+        <h2 id="cloud-load-title">Add Load</h2>
+        <p id="cloud-load-context">
+          Create a load for the selected agency.
+        </p>
+      </div>
+
+      <button type="button"
+              id="cloud-load-close"
+              class="cloud-broker-close"
+              aria-label="Close load form">×</button>
+    </div>
+
+    <div class="cloud-broker-fields cloud-load-fields">
+      <section id="final-rate-panel" class="final-rate-panel" hidden>
+        <h3>Import Rate Confirmation with AI</h3><p>Choose a rate confirmation, extract the load details, and review them before saving. Upload only documents you are authorized to share.</p>
+        <label for="final-rate-file">Rate confirmation · PDF, JPEG, PNG (up to 6 MiB)</label><input type="file" id="final-rate-file" accept="application/pdf,image/png,image/jpeg"><div id="final-rate-preview" class="rate-document-preview" hidden></div>
+        <label class="final-check"><input id="final-rate-consent" type="checkbox"> I authorize sending this document to an external AI service.</label>
+        <button id="final-rate-extract" type="button" class="btn primary">Extract details</button>
+        <p class="final-note" id="final-rate-message" role="status" aria-live="polite"></p>
+        <label class="final-check" id="final-rate-review" hidden><input id="final-rate-reviewed" type="checkbox"> I checked the extracted details against the rate confirmation.</label>
+      </section>
+
+      <div class="cloud-load-grid">
+
+        <div>
+          <label for="cloud-load-number">
+            Load Number *
+          </label>
+          <input id="cloud-load-number"
+                 type="text"
+                 maxlength="60"
+                 required
+                 placeholder="LOAD-10001">
+        </div>
+
+        <div>
+          <label for="cloud-load-carrier">
+            Carrier *
+          </label>
+          <select id="cloud-load-carrier" required>
+            <option value="">Select carrier</option>
+          </select>
+        </div>
+
+        <div class="cloud-load-full">
+          <label for="cloud-load-broker">
+            Broker *
+          </label>
+          <select id="cloud-load-broker" required>
+            <option value="">Select broker</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="cloud-load-origin">
+            Origin *
+          </label>
+          <input id="cloud-load-origin"
+                 type="text"
+                 maxlength="200"
+                 required
+                 placeholder="Dallas, TX">
+        </div>
+
+        <div>
+          <label for="cloud-load-destination">
+            Destination *
+          </label>
+          <input id="cloud-load-destination"
+                 type="text"
+                 maxlength="200"
+                 required
+                 placeholder="Atlanta, GA">
+        </div>
+
+        <div>
+          <label for="cloud-load-pickup">
+            Pickup Date *
+          </label>
+          <input id="cloud-load-pickup"
+                 type="date"
+                 required>
+        </div>
+
+        <div>
+          <label for="cloud-load-delivery">
+            Delivery Date *
+          </label>
+          <input id="cloud-load-delivery"
+                 type="date"
+                 required>
+        </div>
+
+        <div class="cloud-load-full">
+          <label for="cloud-load-gross">
+            Gross Load Rate (USD) *
+          </label>
+          <input id="cloud-load-gross"
+                 type="text"
+                 inputmode="decimal"
+                 maxlength="18"
+                 required
+                 placeholder="2500.00">
+          <small class="cloud-load-help">
+            Enter dollars, for example 2500.00.
+            The system stores the amount in cents.
+          </small>
+        </div>
+
+      </div>
+    </div>
+
+    <p id="cloud-load-error"
+       class="cloud-broker-error"
+       role="alert"
+       hidden></p>
+
+    <div class="cloud-broker-actions">
+      <button id="cloud-load-cancel"
+              type="button"
+              class="cloud-broker-secondary">
+        Cancel
+      </button>
+
+      <button id="cloud-load-save"
+              type="submit"
+              class="cloud-broker-primary">
+        Save Load
+      </button>
+    </div>
+
+  </form>
+</dialog>
+
+<!-- Task 6C.3E-C3 — Fleet Registration -->
+<dialog id="cloud-fleet-dialog"
+        class="cloud-broker-dialog"
+        aria-labelledby="cloud-fleet-title">
+
+  <form id="cloud-fleet-form">
+    <div class="cloud-broker-heading">
+      <div>
+        <p class="cloud-broker-eyebrow" hidden></p>
+        <h2 id="cloud-fleet-title">Register Resource</h2>
+        <p id="cloud-fleet-context">
+          Manage resources for your selected agency.
+        </p>
+      </div>
+
+      <button type="button"
+              id="cloud-fleet-close"
+              class="cloud-broker-close"
+              aria-label="Close">×</button>
+    </div>
+
+    <div class="cloud-broker-fields">
+
+      <label for="cloud-fleet-carrier">Carrier *</label>
+      <select id="cloud-fleet-carrier" required>
+        <option value="">Select carrier</option>
+      </select>
+
+      <div id="cloud-fleet-truck-fields">
+        <label for="cloud-fleet-unit">
+          Truck Unit Number *
+        </label>
+        <input id="cloud-fleet-unit"
+               maxlength="40"
+               placeholder="TRK-101">
+
+       
+<label for="cloud-fleet-equipment">
+  Equipment Type *
+</label>
+
+
+<select id="cloud-fleet-equipment" required>
+  <option value="" disabled selected>
+    Select Equipment Type
+  </option>
+  <option value="Dry Van">Dry Van</option>
+  <option value="Reefer">Reefer</option>
+  <option value="Flatbed">Flatbed</option>
+  <option value="Step Deck">Step Deck</option>
+  <option value="Hotshot">Hotshot</option>
+  <option value="Box Truck">Box Truck</option>
+  <option value="Power Only">Power Only</option>
+  <option value="Conestoga">Conestoga</option>
+  <option value="RGN">RGN</option>
+  <option value="Lowboy">Lowboy</option>
+  <option value="Other">Other</option>
+</select>
+
+
+        
+      </div>
+
+      <div id="cloud-fleet-driver-fields" hidden>
+        <label for="cloud-fleet-name">Driver Name *</label>
+        <input id="cloud-fleet-name"
+               maxlength="160"
+               placeholder="John Smith">
+
+        <label for="cloud-fleet-phone">Phone Number</label>
+        <input id="cloud-fleet-phone"
+               type="tel"
+               maxlength="40"
+               placeholder="555-0100">
+      </div>
+
+      <div id="cloud-fleet-status-group" hidden>
+        <label for="cloud-fleet-status">Status</label>
+        <select id="cloud-fleet-status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+    </div>
+
+    <p id="cloud-fleet-error"
+       class="cloud-broker-error"
+       role="alert"
+       hidden></p>
+
+    <div class="cloud-broker-actions">
+      <button id="cloud-fleet-cancel"
+              type="button"
+              class="cloud-broker-secondary">
+        Cancel
+      </button>
+      <button id="cloud-fleet-save"
+              type="submit"
+              class="cloud-broker-primary">
+        Save Resource
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Task 6C.3E-C3 — Load Resource Assignment -->
+<dialog id="cloud-assignment-dialog"
+        class="cloud-broker-dialog"
+        aria-labelledby="cloud-assignment-title">
+
+  <form id="cloud-assignment-form">
+    <div class="cloud-broker-heading">
+      <div>
+        <p class="cloud-broker-eyebrow" hidden></p>
+        <h2 id="cloud-assignment-title">
+          Assign Truck & Driver
+        </h2>
+        <p id="cloud-assignment-context"></p>
+      </div>
+
+      <button type="button"
+              id="cloud-assignment-close"
+              class="cloud-broker-close"
+              aria-label="Close">×</button>
+    </div>
+
+    <div class="cloud-broker-fields">
+      <label for="cloud-assignment-truck">
+        Truck *
+      </label>
+      <select id="cloud-assignment-truck" required>
+        <option value="">Select truck</option>
+      </select>
+
+      <label for="cloud-assignment-driver">
+        Driver *
+      </label>
+      <select id="cloud-assignment-driver" required>
+        <option value="">Select driver</option>
+      </select>
+    </div>
+
+    <p id="cloud-assignment-error"
+       class="cloud-broker-error"
+       role="alert"
+       hidden></p>
+
+    <div class="cloud-broker-actions">
+      <button type="button"
+              id="cloud-assignment-cancel"
+              class="cloud-broker-secondary">
+        Cancel
+      </button>
+      <button type="submit"
+              id="cloud-assignment-save"
+              class="cloud-broker-primary">
+        Save Assignment
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- D4 — Load Status Confirmation -->
+<dialog id="cloud-status-dialog"
+        class="cloud-flow-dialog"
+        aria-labelledby="cloud-status-title">
+
+  <form id="cloud-status-form">
+
+    <div class="cloud-flow-header">
+      <div>
+        <p class="cloud-flow-eyebrow" hidden></p>
+        <h2 id="cloud-status-title">
+          Confirm Status Change
+        </h2>
+      </div>
+
+      <button type="button"
+              id="cloud-status-close"
+              class="cloud-flow-close"
+              aria-label="Close">
+        ×
+      </button>
+    </div>
+
+    <p id="cloud-status-load"
+       class="cloud-flow-load"></p>
+
+    <div class="cloud-flow-transition">
+      <span id="cloud-status-from"></span>
+      <span aria-hidden="true">→</span>
+      <strong id="cloud-status-to"></strong>
+    </div>
+
+    <p id="cloud-status-description"
+       class="cloud-flow-description"></p>
+
+    <div id="cloud-status-reason-group">
+      <label for="cloud-status-reason">
+        Reason / Notes
+      </label>
+      <textarea id="cloud-status-reason"
+                rows="3"
+                maxlength="500"
+                placeholder="Optional operational note"></textarea>
+      <small id="cloud-status-reason-hint">
+        Add any relevant operational details.
+      </small>
+    </div>
+
+    <p id="cloud-status-error"
+       class="cloud-flow-error"
+       role="alert"
+       hidden></p>
+
+    <div class="cloud-flow-buttons">
+      <button type="button"
+              id="cloud-status-cancel"
+              class="cloud-flow-secondary">
+        Go Back
+      </button>
+
+      <button type="submit"
+              id="cloud-status-save"
+              class="cloud-flow-primary">
+        Confirm Change
+      </button>
+    </div>
+  </form>
+</dialog>
+
+
+<!-- D4 — Load Audit History -->
+<dialog id="cloud-history-dialog"
+        class="cloud-flow-dialog cloud-flow-history"
+        aria-labelledby="cloud-history-title">
+
+  <div class="cloud-flow-header">
+    <div>
+      <p class="cloud-flow-eyebrow" hidden></p>
+      <h2 id="cloud-history-title">
+        Load Status History
+      </h2>
+      <p id="cloud-history-context"></p>
+    </div>
+
+    <button type="button"
+            id="cloud-history-close"
+            class="cloud-flow-close"
+            aria-label="Close history">
+      ×
+    </button>
+  </div>
+
+  <div id="cloud-history-content"
+       class="cloud-history-content"
+       aria-live="polite">
+    Loading history...
+  </div>
+
+  <div class="cloud-flow-buttons">
+    <button type="button"
+            id="cloud-history-done"
+            class="cloud-flow-secondary">
+      Close History
+    </button>
+  </div>
+</dialog>
+
+<!-- ==========================================
+     TASK 6C.3E-E4 — SECURE POD MANAGEMENT
+     ========================================== -->
+
+<dialog id="cloud-pod-dialog"
+        class="cloud-pod-dialog"
+        aria-labelledby="cloud-pod-title">
+
+  <div class="cloud-pod-heading">
+    <div>
+      <p class="cloud-pod-eyebrow" hidden></p>
+      <h2 id="cloud-pod-title">
+        POD Management
+      </h2>
+      <p id="cloud-pod-context"></p>
+    </div>
+
+    <button type="button"
+            id="cloud-pod-close"
+            class="cloud-pod-close"
+            aria-label="Close POD Management">
+      ×
+    </button>
+  </div>
+
+  <p id="cloud-pod-error"
+     class="cloud-pod-error"
+     role="alert"
+     hidden></p>
+
+  <div class="cloud-pod-overview">
+    <span>Load Status</span>
+    <strong id="cloud-pod-load-status"></strong>
+
+    <span>POD Status</span>
+    <strong id="cloud-pod-current-status"></strong>
+  </div>
+
+  <!-- Raw-file upload; not multipart FormData -->
+  <form id="cloud-pod-upload-form" hidden>
+    <h3>Upload Proof of Delivery</h3>
+    <p>
+      PDF, JPEG or PNG. Maximum 6 MiB.
+      Uploads are stored privately.
+    </p>
+
+    <label for="cloud-pod-file">
+      Select POD document
+    </label>
+
+    <input id="cloud-pod-file"
+           type="file"
+           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+           required>
+
+    <button id="cloud-pod-upload-save"
+            type="submit"
+            class="cloud-pod-primary">
+      Upload POD
+    </button>
+  </form>
+
+  <section class="cloud-pod-section">
+    <h3>Documents</h3>
+    <div id="cloud-pod-documents"
+         aria-live="polite">
+      Loading documents...
+    </div>
+  </section>
+
+  <section id="cloud-pod-preview-section"
+           class="cloud-pod-section"
+           hidden>
+    <div class="cloud-pod-section-heading">
+      <h3>Private Preview</h3>
+      <button type="button"
+              id="cloud-pod-preview-close"
+              class="cloud-pod-secondary">
+        Close Preview
+      </button>
+    </div>
+    <div id="cloud-pod-preview"></div>
+  </section>
+
+  <section class="cloud-pod-section">
+    <h3>POD Audit History</h3>
+    <div id="cloud-pod-audit"
+         aria-live="polite">
+      Loading history...
+    </div>
+    <p class="cloud-pod-help">
+      History shows recorded user IDs and timestamps.
+    </p>
+  </section>
+
+  <div class="cloud-pod-footer">
+    <button type="button"
+            id="cloud-pod-done"
+            class="cloud-pod-secondary">
+      Close
+    </button>
+  </div>
+</dialog>
+
+
+<!-- POD verification / rejection confirmation -->
+<dialog id="cloud-pod-review-dialog"
+        class="cloud-pod-dialog cloud-pod-review-dialog"
+        aria-labelledby="cloud-pod-review-title">
+
+  <form id="cloud-pod-review-form">
+    <div class="cloud-pod-heading">
+      <div>
+        <p class="cloud-pod-eyebrow" hidden></p>
+        <h2 id="cloud-pod-review-title">
+          Review POD
+        </h2>
+      </div>
+    </div>
+
+    <p id="cloud-pod-review-description"></p>
+
+    <div id="cloud-pod-rejection-group" hidden>
+      <label for="cloud-pod-rejection-reason">
+        Rejection reason *
+      </label>
+
+      <textarea id="cloud-pod-rejection-reason"
+                rows="3"
+                minlength="5"
+                maxlength="500"
+                placeholder="Explain why this POD is rejected"></textarea>
+    </div>
+
+    <p id="cloud-pod-review-error"
+       class="cloud-pod-error"
+       role="alert"
+       hidden></p>
+
+    <div class="cloud-pod-footer">
+      <button type="button"
+              id="cloud-pod-review-cancel"
+              class="cloud-pod-secondary">
+        Go Back
+      </button>
+
+      <button id="cloud-pod-review-save"
+              type="submit"
+              class="cloud-pod-primary">
+        Confirm
+      </button>
+    </div>
+  </form>
+</dialog>
+
+</div>
+
+<main id="platform-shell" hidden aria-label="Platform administration">
+  <header class="platform-header">
+    <div class="platform-brand"><img src="/static/assets/original-truck-mark.png" alt=""><span>Dispatchly TMS</span></div>
+    <div class="platform-buttons"><button id="platform-workspace" type="button" hidden>My Workspace</button><button id="platform-signout" type="button">Sign out</button></div>
+  </header>
+  <div class="platform-page">
+    <div class="platform-heading">
+      <div><h1>Platform Administration</h1><p>Review agency applications and manage workspace access and subscriptions.</p></div>
+      <button id="platform-plans" type="button" class="platform-primary">Subscription plans</button>
+    </div>
+    <section id="platform-summary" class="platform-summary" aria-label="Agency and subscription overview"></section>
+    <section class="platform-card" aria-labelledby="platform-agencies-heading">
+      <div class="platform-heading"><h2 id="platform-agencies-heading">Registered agencies</h2><button id="platform-refresh" type="button">Refresh</button></div>
+      <form class="platform-filters" id="platform-filters">
+        <label>Search agencies <input id="platform-search" type="search" maxlength="254" placeholder="Agency name or owner email"></label>
+        <label>Review status <select id="platform-review-filter"><option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
+        <button type="submit">Apply filters</button>
+      </form>
+      <p id="platform-message" role="status" aria-live="polite"></p>
+      <div class="platform-table-wrap"><table><thead><tr><th scope="col">Agency</th><th scope="col">Review</th><th scope="col">Access</th><th scope="col">Subscription</th><th scope="col">Members</th><th scope="col">Actions</th></tr></thead><tbody id="platform-rows"></tbody></table></div>
+      <button id="platform-more" type="button" hidden>Load more agencies</button>
+    </section>
+  </div>
+
+  <dialog id="platform-dialog" aria-labelledby="platform-dialog-title">
+    <form id="platform-change">
+      <h2 id="platform-dialog-title">Manage agency</h2><p id="platform-dialog-info"></p>
+      <label for="platform-action">Action</label><select id="platform-action" required></select>
+      <div id="platform-subscription-fields" hidden>
+        <label for="platform-preset">Plan template (optional)</label><select id="platform-preset"><option value="">Custom plan</option></select>
+        <label for="platform-plan">Plan name</label><input id="platform-plan" maxlength="80">
+        <label for="platform-price">Monthly price (USD)</label><input id="platform-price" type="number" min="0" max="1000000" step="0.01">
+        <label for="platform-until">Access ends (local time)</label><input id="platform-until" type="datetime-local">
+      </div>
+      <label for="platform-reason">Reason for change</label><textarea id="platform-reason" required minlength="5" maxlength="500" rows="3"></textarea>
+      <p id="platform-dialog-message" role="alert"></p>
+      <div class="platform-buttons platform-dialog-actions"><button type="button" id="platform-cancel">Cancel</button><button type="submit" id="platform-save" class="platform-primary">Confirm change</button></div>
+    </form>
+  </dialog>
+  <dialog id="platform-plans-dialog" aria-labelledby="platform-plan-heading">
+    <h2 id="platform-plan-heading">Subscription plans</h2><p>Use a saved plan when activating or renewing a subscription.</p>
+    <div id="platform-plans-list"></div>
+    <form id="platform-plan-form">
+      <label for="platform-plan-name">Plan name</label><input id="platform-plan-name" required maxlength="80">
+      <label for="platform-plan-monthly">Monthly price (USD)</label><input id="platform-plan-monthly" type="number" min="0" max="1000000" step="0.01" required>
+      <label class="platform-check"><input type="checkbox" id="platform-plan-enabled" checked> Available for selection</label>
+      <p id="platform-plan-msg" role="status"></p>
+      <div class="platform-buttons platform-dialog-actions"><button type="button" id="platform-new-plan">New plan</button><button type="button" id="platform-plan-close">Close</button><button type="submit" id="platform-plan-save" class="platform-primary">Save plan</button></div>
+    </form>
+  </dialog>
+  <dialog id="platform-receipt-dialog" aria-labelledby="platform-receipt-heading">
+    <h2 id="platform-receipt-heading">Record subscription payment</h2><p id="platform-receipt-agency"></p><p>Log a payment already received. Renew access separately.</p>
+    <form id="platform-receipt-form">
+      <label for="platform-receipt-ref">Payment reference</label><input id="platform-receipt-ref" required maxlength="120">
+      <label for="platform-receipt-amount">Amount received (USD)</label><input id="platform-receipt-amount" type="number" min="0.01" max="1000000" step="0.01" required>
+      <label for="platform-receipt-date">Date received (UTC)</label><input id="platform-receipt-date" type="date" required>
+      <p id="platform-receipt-msg" role="alert"></p>
+      <div class="platform-buttons platform-dialog-actions"><button type="button" id="platform-receipt-close">Cancel</button><button type="submit" id="platform-receipt-save" class="platform-primary">Record payment</button></div>
+    </form>
+  </dialog>
+  <dialog id="platform-history-dialog" aria-labelledby="platform-history-heading">
+    <h2 id="platform-history-heading">Agency activity</h2><p id="platform-history-agency"></p>
+    <div id="platform-history-content" aria-live="polite"></div>
+    <div class="platform-buttons platform-dialog-actions"><button id="platform-history-close" type="button">Close</button></div>
+  </dialog>
+</main>
+<!-- Cloud-only code. Do NOT load static/app.js here. -->
+<script src="/static/cloud-billing-ui.js?v=product1"></script>
+<script src="/static/cloud-invoice-actions.js?v=product1"></script>
+<script src="/static/cloud-final.js?v=product1"></script>
+<script src="/static/cloud-carrier-access.js?v=product1"></script>
+<script src="/static/cloud-workspace.js?v=product2"></script>
+
+<script src="/static/cloud-platform.js?v=product2"></script>
+<script src="/static/cloud-auth.js?v=product1"></script>
+</body>
+</html>

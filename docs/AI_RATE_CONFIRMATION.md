@@ -1,0 +1,13 @@
+# AI rate confirmation
+
+The default provider is Groq. Set `DISPATCHLY_AI_PROVIDER=groq`, `GROQ_API_KEY`, and optionally `GROQ_MODEL=qwen/qwen3.8-27b` in the private `.env.development` file. Install dependencies with `python -m pip install -r requirements.txt` in your existing virtual environment and restart FastAPI. JPEG and PNG uploads go to the vision model directly. PDF pages, including scanned pages, are rendered in memory and sent as images. [Groq vision documentation](https://console.groq.com/docs/vision)
+
+The API validates a maximum of 6 MiB, three PDF pages with the default Groq model, or one JPEG/PNG up to 25 megapixels. The requesting Owner or Manager must select an authorized agency and consent to send the file. Extraction has no write tools. Groq returns JSON and FastAPI validates its shape and field values before returning an editable draft. The optional legacy OpenAI provider remains available through `DISPATCHLY_AI_PROVIDER=openai`, `DISPATCHLY_AI_API_KEY`, and `DISPATCHLY_AI_MODEL`.
+
+Shipment, carrier, broker, pickup, delivery, charges, and additional stops are extracted separately in named fields. The load saves fields supported by the existing load schema. Additional fields appear in the document review. The form blocks confirmed import when intermediate stops are detected because the current load record holds only one pickup and one delivery.
+
+The review automatically selects an active carrier by exact normalized MC, then by exact normalized name. Existing brokers match by MC first, then by name when the two records have no conflicting MC numbers. The review displays the matched agency broker without a broker selector. When no broker matches, the review prefills the new broker. Duplicate matches require resolving the agency directory before importing.
+
+The load, new broker if needed, and original confirmation PDF or image are saved in one transaction. No attachment is retained for an abandoned draft. Files are stored in a private PostgreSQL table and can be downloaded from Load Details by authorized agency staff. Apply `20261126000300_saved_rate_confirmation.sql` after the confirmed import migration to use this workflow.
+
+Apply `20261126000100_confirmed_rate_confirmation_import.sql` before the confirmation-storage migration. Manual entry uses the existing load endpoint. A live Groq test extracted the expected load number, broker and rate from a synthetic PDF. Mocked API tests also cover scanned PDF rendering, provider selection, invalid model output and the three-page limit. Rotate the Groq key shared in the brief and update the private environment file.

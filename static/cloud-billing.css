@@ -1,0 +1,95 @@
+/* Dispatchly TMS B4 — scoped cloud billing composer */
+#cloud-shell .cloud-billing-ui {
+  margin: 0 0 24px;
+  padding: clamp(18px, 2.5vw, 30px);
+  border: 1px solid #dce5f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(24, 44, 75, .045);
+  color: #172b47;
+}
+#cloud-shell .cloud-billing-head {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 22px;
+}
+#cloud-shell .cloud-billing-head h2 { font-size: 21px; margin: 0 0 6px; }
+#cloud-shell .cloud-billing-head p { margin: 0; color: #677993; line-height: 1.55; }
+#cloud-shell .cloud-billing-step {
+  white-space: nowrap; font-size: 11px; font-weight: 800; letter-spacing: .06em;
+  background: #eaf2fd; color: #285f9e; border-radius: 999px; padding: 8px 11px;
+}
+#cloud-shell .cloud-billing-form {
+  display: grid; grid-template-columns: minmax(210px, 1.6fr) repeat(2, minmax(155px, 1fr));
+  gap: 14px; align-items: end;
+}
+#cloud-shell .cloud-billing-form label { font-size: 12px; font-weight: 700; color: #3a516d; }
+#cloud-shell .cloud-billing-form input,
+#cloud-shell .cloud-billing-form select {
+  display: block; width: 100%; margin-top: 7px; padding: 11px 12px;
+  color: #1c314e; background: #fff; border: 1px solid #cedbeb;
+  border-radius: 9px; min-height: 43px; font: 14px system-ui, sans-serif;
+}
+#cloud-shell .cloud-billing-form input[readonly] { background: #f6f8fc; }
+#cloud-shell .cloud-billing-form :is(input, select, button):focus-visible {
+  outline: 3px solid #93bbf6; outline-offset: 2px;
+}
+#cloud-shell .cloud-billing-actions {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px;
+}
+#cloud-shell .cloud-billing-actions button {
+  appearance: none; border-radius: 9px; padding: 11px 18px; min-height: 43px;
+  font-weight: 700; font-size: 13px; cursor: pointer; border: 1px solid #b8cce5;
+  background: #f3f8ff; color: #18599b;
+}
+#cloud-shell #cloud-billing-create-btn { background: #1768c7; border-color: #1768c7; color: #fff; }
+#cloud-shell .cloud-billing-actions button:disabled { cursor: not-allowed; opacity: .48; }
+#cloud-shell .cloud-billing-message { min-height: 21px; font-size: 13px; margin: 15px 0; color: #53647b; }
+#cloud-shell .cloud-billing-message[data-kind="error"] { color: #ab2835; }
+#cloud-shell .cloud-billing-message[data-kind="success"] { color: #15724c; }
+#cloud-shell .cloud-billing-message[data-kind="warning"] { color: #976010; }
+#cloud-shell .cloud-billing-preview { border-top: 1px solid #e5eaf3; padding-top: 16px; }
+#cloud-shell .cloud-billing-placeholder, #cloud-shell .cloud-billing-footnote {
+  color: #708097; font-size: 12px; line-height: 1.6;
+}
+#cloud-shell .cloud-billing-summary {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px;
+}
+#cloud-shell .cloud-billing-summary > div {
+  border: 1px solid #e5edf6; border-radius: 10px; background: #f9fbfe; padding: 14px;
+}
+#cloud-shell .cloud-billing-summary small { display: block; color: #718199; margin-bottom: 5px; }
+#cloud-shell .cloud-billing-summary strong { font-size: 18px; overflow-wrap: anywhere; }
+#cloud-shell .cloud-billing-table-wrap { overflow-x: auto; }
+#cloud-shell .cloud-billing-table { width: 100%; min-width: 600px; border-collapse: collapse; text-align: left; }
+#cloud-shell .cloud-billing-table th,
+#cloud-shell .cloud-billing-table td { font-size: 12px; padding: 10px; border-bottom: 1px solid #edf1f7; }
+#cloud-shell .cloud-billing-table th { color: #596d86; font-size: 11px; background: #f7f9fd; }
+#cloud-shell .cloud-billing-exclusions {
+  margin-top: 16px; background: #fffaf1; border: 1px solid #f0dbb9;
+  border-radius: 10px; padding: 12px 16px;
+}
+#cloud-shell .cloud-billing-exclusions h3 { font-size: 13px; margin: 0 0 8px; }
+#cloud-shell .cloud-billing-exclusions ul { margin: 0; padding-left: 20px; font-size: 12px; line-height: 1.8; }
+#cloud-shell .cloud-billing-decision { font-size: 13px; font-weight: 650; margin: 14px 0 0; }
+#cloud-shell .cloud-billing-decision[data-ready="true"] { color: #15724c; }
+#cloud-shell .cloud-billing-decision[data-ready="false"] { color: #a15b14; }
+@media (max-width: 900px) {
+  #cloud-shell .cloud-billing-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #cloud-shell .cloud-billing-form label:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 580px) {
+  #cloud-shell .cloud-billing-form, #cloud-shell .cloud-billing-summary { grid-template-columns: 1fr; }
+  #cloud-shell .cloud-billing-form label:first-child { grid-column: auto; }
+  #cloud-shell .cloud-billing-actions { justify-content: stretch; }
+  #cloud-shell .cloud-billing-actions button { width: 100%; }
+}
+
+/* B6 billing register and action controls */
+#cloud-shell .cloud-billing-dashboard { margin-top: 12px; }
+#cloud-shell .cloud-invoice-actions { display:flex; flex-wrap:wrap; gap:6px; min-width:145px; }
+#cloud-shell .cloud-invoice-actions button { white-space:nowrap; }
+#cloud-shell .cloud-invoice-actions button:disabled { opacity:.5; cursor:wait; }

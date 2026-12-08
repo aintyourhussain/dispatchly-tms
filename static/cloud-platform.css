@@ -1,0 +1,127 @@
+body.dispatchly-auth.platform-active {
+  display: block !important;
+  width: 100%;
+  min-height: 100vh;
+  padding: 0;
+  margin: 0;
+  background: #f3f6fa;
+  color: #142940;
+}
+
+body.platform-active #auth-intro, body.platform-active #login-panel,
+#platform-shell[hidden], #platform-shell [hidden], #membership-status[hidden], #cloud-platform-return[hidden] { display: none !important; }
+
+#platform-shell {
+  width: 100%;
+  grid-column: 1 / -1;
+  --pa-ink: #142940;
+  --pa-muted: #4c6178;
+  --pa-line: #dce5ee;
+  --pa-blue: #1659a9;
+  --pa-navy: #10253f;
+  font: 14px system-ui, sans-serif;
+  color: var(--pa-ink);
+}
+
+#platform-shell h1, #platform-shell h2, #platform-shell h3, #platform-shell p { margin: 0; }
+#platform-shell h1 { font-size: clamp(26px, 3.1vw, 37px); line-height: 1.15; letter-spacing: -.04em; }
+#platform-shell h2 { font-size: 19px; letter-spacing: -.025em; }
+#platform-shell h3 { font-size: 15px; }
+#platform-shell p { color: var(--pa-muted); line-height: 1.55; }
+#platform-shell h1 + p, #platform-shell h2 + p { margin-top: 6px; }
+
+.platform-header, .platform-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.platform-header { padding: 12px clamp(16px, 3vw, 44px); background: var(--pa-navy); color: #fff; }
+.platform-brand { display: flex; align-items: center; gap: 10px; font-weight: 750; font-size: 16px; }
+.platform-brand img { width: 34px; height: 34px; object-fit: contain; padding: 3px; background: #fff; border-radius: 7px; }
+.platform-page { max-width: 1440px; margin: 0 auto; padding: clamp(16px, 3vw, 38px); }
+.platform-page > .platform-heading { margin-bottom: 22px; }
+.platform-buttons { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.platform-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
+.platform-summary article, .platform-card { background: #fff; border: 1px solid var(--pa-line); border-radius: 12px; }
+.platform-summary article { min-width: 0; padding: 13px 15px; }
+.platform-summary article[data-finance] { grid-column: span 2; }
+.platform-summary small { display: block; color: var(--pa-muted); font-weight: 600; }
+.platform-summary strong { display: block; margin-top: 6px; font-size: 24px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.platform-summary article[data-finance] strong { font-size: 22px; }
+.platform-card { padding: clamp(12px, 2vw, 20px); }
+
+.platform-filters { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(145px, .5fr) auto; align-items: end; gap: 10px; margin: 14px 0; }
+.platform-table-wrap { max-width: 100%; overflow: auto; border: 1px solid var(--pa-line); border-radius: 9px; }
+#platform-shell table { border-collapse: collapse; width: 100%; text-align: left; }
+#platform-shell th, #platform-shell td { padding: 11px 13px; vertical-align: middle; }
+#platform-shell th { font-size: 12px; color: #3b536d; background: #f4f7fb; font-weight: 700; }
+#platform-shell td { border-top: 1px solid #e4ebf2; }
+#platform-shell td small { display: block; color: var(--pa-muted); margin-top: 3px; overflow-wrap: anywhere; }
+#platform-shell td:first-child { max-width: 250px; }
+#platform-shell td:first-child strong { overflow-wrap: anywhere; }
+.platform-row-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+#platform-shell .platform-row-actions button { min-height: 34px; padding: 5px 9px; font-size: 12px; }
+#platform-shell .platform-empty { padding: 22px 13px; color: var(--pa-muted); text-align: center; }
+
+.platform-badge { display: inline-block; border-radius: 100px; padding: 3px 8px; font-size: 12px; font-weight: 650; background: #eef2f7; color: #344d67; }
+.platform-badge.active, .platform-badge.approved { color: #17623c; background: #e5f5ed; }
+.platform-badge.pending { color: #78521b; background: #fff2d9; }
+.platform-badge.rejected, .platform-badge.suspended { color: #93233c; background: #f9e7ec; }
+
+#platform-shell button { min-height: 38px; border: 1px solid #ccd9e7; border-radius: 8px; background: #fff; color: #194a83; padding: 7px 11px; font: 650 13px system-ui, sans-serif; cursor: pointer; }
+#platform-shell button:hover:not(:disabled) { background: #edf4fb; }
+#platform-shell button:disabled { opacity: .55; cursor: not-allowed; }
+#platform-shell .platform-primary { background: var(--pa-blue); border-color: var(--pa-blue); color: #fff; }
+#platform-shell .platform-primary:hover:not(:disabled) { background: #104780; }
+#platform-shell .platform-danger { background: #a12b40; border-color: #a12b40; color: #fff; }
+#platform-shell .platform-danger:hover:not(:disabled) { background: #852136; }
+#platform-shell .platform-header button { background: transparent; border-color: #8299b5; color: #fff; }
+#platform-shell .platform-header button:hover:not(:disabled) { background: #ffffff18; }
+#platform-more { margin-top: 12px; }
+
+#platform-shell input, #platform-shell select, #platform-shell textarea {
+  display: block; width: 100%; min-height: 38px; border: 1px solid #c8d5e4;
+  border-radius: 8px; padding: 7px 10px; font: inherit; color: var(--pa-ink); background: #fff; margin: 4px 0 12px;
+}
+#platform-shell .platform-filters input, #platform-shell .platform-filters select { margin-bottom: 0; }
+#platform-shell label { color: #344d67; font-size: 13px; font-weight: 650; }
+#platform-shell .platform-check { display: flex; gap: 8px; align-items: center; }
+#platform-shell input[type=checkbox] { width: auto; min-height: 0; margin: 0; }
+#platform-shell :is(button, input, select, textarea):focus-visible { outline: 2px solid #245eaa; outline-offset: 2px; }
+#platform-shell .platform-header button:focus-visible { outline-color: #b4d6ff; }
+
+#platform-shell dialog { border: 1px solid var(--pa-line); border-radius: 13px; width: min(540px, calc(100% - 24px)); max-height: 88vh; box-shadow: 0 20px 55px #10253f33; padding: clamp(15px, 3vw, 23px); color: var(--pa-ink); overflow: auto; background: #fff; }
+#platform-shell dialog::backdrop { background: #10253f75; }
+#platform-shell dialog > p:last-of-type, #platform-shell #platform-dialog-info { margin-bottom: 14px; }
+.platform-dialog-actions { justify-content: flex-end; margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--pa-line); }
+#platform-shell #platform-message { margin: 0 0 8px; font-size: 13px; }
+#platform-shell #platform-message:empty { display: none; }
+#platform-shell #platform-message[data-error=true], #platform-shell #platform-dialog-message,
+#platform-shell #platform-receipt-msg, #platform-shell #platform-plan-msg[data-error=true] { color: #992538; }
+#platform-shell #platform-plan-msg[data-error=false] { color: #17623c; }
+#platform-history-content h3 { padding-top: 10px; }
+#platform-history-content article, #platform-plans-list article { padding: 8px 0; border-bottom: 1px solid var(--pa-line); }
+#platform-history-content article:last-child { margin-bottom: 8px; }
+#platform-history-content small { color: var(--pa-muted); }
+#platform-plans-list article { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#platform-plan-form { margin-top: 13px; }
+
+@media (max-width: 820px) {
+  #platform-shell th, #platform-shell td { padding: 9px; }
+  #platform-shell td:first-child { max-width: 140px; }
+}
+
+@media (max-width: 640px) {
+  .platform-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .platform-summary article[data-finance] { grid-column: auto; }
+  .platform-summary article { padding: 11px; }
+  .platform-summary strong, .platform-summary article[data-finance] strong { font-size: 20px; }
+  .platform-filters { grid-template-columns: minmax(0, 1fr) auto; }
+  .platform-filters label:first-child { grid-column: 1 / -1; }
+  .platform-table-wrap { border: 0; border-radius: 0; overflow: visible; }
+  #platform-shell table, #platform-shell tbody { display: block; }
+  #platform-shell thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #platform-shell tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; padding: 11px; border: 1px solid var(--pa-line); border-radius: 8px; }
+  #platform-shell td { display: block; min-width: 0; padding: 0; border: 0; }
+  #platform-shell td:first-child { max-width: none; grid-column: 1 / -1; }
+  #platform-shell td[data-label]::before { display: block; content: attr(data-label); color: var(--pa-muted); font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+  #platform-shell td:last-child { grid-column: 1 / -1; }
+}
+

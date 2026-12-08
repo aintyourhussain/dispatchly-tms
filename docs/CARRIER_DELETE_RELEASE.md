@@ -1,0 +1,12 @@
+# Carrier deletion addendum (Development)
+
+The cumulative release replaces the previous FINAL upgrade and includes all its migrations and changes. If the previous release is installed, extract this upgrade over it after a backup and run only the new missing migration: `supabase/migrations/20261124000600_safe_carrier_delete.sql`. Otherwise follow `docs/FINAL_RELEASE.md` and apply missing migrations in order. Run `supabase/tests/final_release_preflight.sql` before and after. Keep local SQLite, `.env.development`, uploads, Git and the virtual environment. Do not apply to production before acceptance.
+
+## Behavior
+Owner and Manager can delete an erroneous carrier from the cloud Carriers page after confirmation. The RPC verifies the caller and selected agency, locks the relationship, checks for linked loads (any status), invoices (any status), documents, trucks, drivers and dispatcher assignments, and fails with HTTP 409 if any exist. Foreign keys protect against concurrent dependent inserts. No dependent records are deleted. Other agencies keep their carrier relationships and shared global identity. The global carrier identity is removed only when the last unused relationship is deleted. A private audit event retains the removed IDs, actor, timestamp and whether the global identity was removed. The migration refuses destructive FK cascade definitions or missing required validated FKs. No new direct table permissions. No other module's delete behavior was changed.
+
+## Live acceptance
+Use a disposable erroneous carrier with no links, signed in as a Development Manager. Confirm cancel causes no change, then delete it and verify it disappears after refresh. Attempt deletion of a disposable carrier with a test truck or load: expect HTTP 409 and no changes. Verify a Dispatcher and another agency cannot delete it, and cross-agency shared relationships remain intact using test fixtures. Do not delete real operational records. Review the private audit events. Existing source and mocked tests passed, but SQL migration and actual database concurrency/role enforcement remain unverified until live acceptance.
+
+## Reports
+Already included: date-filtered billing-period reports, carrier breakdown, fees, payment totals, known outstanding balance, invoice status counts, delivery metrics and CSV export. Not a cash-flow or payroll report. Owner, Manager and Accountant access. The original reporting migration must be installed.

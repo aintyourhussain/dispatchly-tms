@@ -1,0 +1,12 @@
+Deployment repair verification (offline, current patch):
+PASS tests/test_platform_admin.py — missing schema returns 503 with clear setup message, no fallback
+PASS tests/test_final_browser.py — signup, missing platform schema fail-closed, approval, plans, receipts, AI review, settings, reports, billing, carrier delete, viewer, mobile layout
+PASS tests/test_task6c3ee_e5_attestation_helper.py
+PASS tests/test_task6c3ee_e5_download_integrity.py
+PASS tests/test_task6c3ee_e5c_recovery.py
+PASS tests/test_task_b56_b6_invoice_lifecycle.py
+PASS tests/test_final_cloud_admin_ai.py
+PASS tests/test_carrier_delete.py
+PASS node --check static/cloud-auth.js
+SQL diff reviewed: all original enforcement functions/triggers and grant revocations retained; fixture preflight replaced by Vault/HMAC configuration gate, legacy issued/paid guard retained and strengthened, maintenance lock added.
+NOT RUN: actual PostgreSQL migration or live Supabase authentication, real POD upload, live rollback/concurrency tests, or deployment. No live credentials used.

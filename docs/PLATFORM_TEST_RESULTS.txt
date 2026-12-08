@@ -1,0 +1,31 @@
+PASS test_database.py
+PASS test_schema_baseline.py
+PASS test_cities.py
+PASS test_workflow.py
+PASS test_task6_auth.py
+PASS test_task6c_cloud.py
+PASS test_task6c3_carriers.py
+PASS test_task6c3d_brokers.py
+PASS test_task6c3e_loads.py
+PASS test_task6c3ec_assignments.py
+PASS test_task6c3ec_fleet.py
+PASS test_task6c3ed_workflow.py
+PASS test_task6c3ee_pod.py
+PASS test_task6c3ee_e5_attestation_helper.py
+PASS test_task6c3ee_e5_download_integrity.py
+PASS test_task6c3ee_e5c_recovery.py
+PASS test_task_b2_cloud_invoices.py
+PASS test_task_b3_cloud_invoice_preview.py
+PASS test_task_b5_cloud_invoice_pdf.py
+PASS test_task_b56_b6_invoice_lifecycle.py
+PASS test_final_cloud_admin_ai.py
+PASS test_carrier_delete.py
+PASS test_platform_admin.py
+PASS test_task_b4_cloud_billing_ui.js
+PASS test_task_b6_invoice_actions.js
+PASS test_final_cloud_ui.js
+PASS test_final_browser.py
+27/27 offline test scripts passed; no live provider requests intended.
+
+New SQL migration and rollback suite not executed: no live PostgreSQL/Supabase connection.
+API and browser tests use mocks; no real AI or payment provider calls.

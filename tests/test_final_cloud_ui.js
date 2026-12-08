@@ -1,0 +1,5 @@
+const assert=require('node:assert/strict');const {matchParties,csvReport,money}=require('../static/cloud-final.js');
+const carriers=[{carrier_id:'c1',status:'active',carrier:{legal_name:'A Trucking LLC',mc:'MC123',usdot:'456'}},{carrier_id:'c2',status:'inactive',carrier:{legal_name:'Other'}}];const brokers=[{id:'b1',name:'Broker Inc',mc:'MC88'}];
+assert.deepEqual(matchParties({carrier_name:'A Trucking, LLC',carrier_mc:'123',broker_name:'Broker Inc',broker_mc:'88'},carriers,brokers),{carrier:'c1',broker:'b1'});
+assert.equal(matchParties({carrier_name:'A Trucking LLC',carrier_mc:'999'},carriers,brokers).carrier,'');assert.equal(matchParties({carrier_name:'Other'},carriers,brokers).carrier,'');assert.equal(matchParties({carrier_name:'A Trucking LLC'},[...carriers,{...carriers[0],carrier_id:'c3'}],brokers).carrier,'');
+assert.equal(money('900719925474099301'),'$9,007,199,254,740,993.01');assert.match(csvReport([{carrier_name:'=evil()'}]),/"'=evil\(\)"/);assert.match(csvReport([{carrier_name:'ACME, LLC'}]),/"ACME, LLC"/);console.log('PASS: deterministic party matching, unknown/ambiguous matches, exact amounts and safe CSV');

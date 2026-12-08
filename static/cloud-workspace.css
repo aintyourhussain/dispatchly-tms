@@ -1,0 +1,1580 @@
+
+/* DISPATCHLY TMS — CLOUD EXECUTIVE WORKSPACE */
+/* Scoped so the original SQLite UI is not affected. */
+
+#cloud-shell,
+#cloud-shell * {
+  box-sizing: border-box;
+}
+
+body.cloud-active {
+  margin: 0 !important;
+  display: block !important;
+  background: #f3f7fc !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  color: #142c47;
+}
+
+#cloud-shell[hidden],
+#login-panel[hidden] {
+  display: none !important;
+}
+
+/* APP STRUCTURE */
+
+#cloud-shell.shell {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  width: 100%;
+  min-height: 100vh;
+  background: #f3f7fc;
+}
+
+/* NAVIGATION RAIL */
+
+#cloud-shell .rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 10px;
+  background: #0d2342;
+  color: white;
+  z-index: 20;
+}
+
+#cloud-shell .brand-icon {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  background: white;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+#cloud-shell .brand-icon img {
+  display: block !important;
+  width: 42px !important;
+  height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
+  object-fit: contain !important;
+}
+
+#cloud-shell .rail-divider {
+  width: 38px;
+  height: 1px;
+  background: #304867;
+}
+
+#cloud-shell .rail-account,
+#cloud-shell .avatar {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #1b4776;
+  color: white;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+#cloud-shell .rail-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+}
+
+#cloud-shell .nav-btn {
+  width: 48px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #9db6d1;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+#cloud-shell .nav-btn:hover {
+  background: #1c3b60;
+  color: white;
+}
+
+#cloud-shell .nav-btn.active {
+  background: #176fd0;
+  color: white;
+}
+
+#cloud-shell .rail-bottom {
+  margin-top: auto;
+}
+
+/* MAIN WORKSPACE */
+
+#cloud-shell .workspace {
+  min-width: 0;
+  width: 100%;
+}
+
+#cloud-shell .topbar {
+  min-height: 77px;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: white;
+  border-bottom: 1px solid #e3ebf4;
+}
+
+#cloud-shell .crumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #758ba3;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+#cloud-shell .crumbs strong {
+  color: #102f52;
+}
+
+#cloud-shell .sep {
+  color: #b2c0ce;
+}
+
+#cloud-shell .top-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+#cloud-shell .global-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  height: 39px;
+  background: #f4f7fb;
+  border: 1px solid #e1e8f1;
+  border-radius: 9px;
+}
+
+#cloud-shell .search-ico {
+  font-size: 20px;
+  color: #889cb0;
+}
+
+#cloud-shell .global-search input {
+  width: 185px;
+  min-width: 100px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #233e59;
+  font-size: 12px;
+  outline: none;
+}
+
+#cloud-shell .field-select {
+  min-width: 180px;
+  max-width: 250px;
+  height: 39px;
+  padding: 0 10px;
+  border: 1px solid #dce6f1;
+  border-radius: 9px;
+  background: white;
+  color: #183b61;
+  font-size: 12px;
+}
+
+#cloud-shell .environment {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #59738b;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+#cloud-shell .small-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #149c88;
+}
+
+#cloud-shell .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 37px;
+  padding: 0 15px;
+  border-radius: 9px;
+  border: 1px solid #d8e4ef;
+  background: white;
+  color: #19548e;
+  font: 650 12px Inter, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+#cloud-shell .btn:hover {
+  background: #eaf3fe;
+  border-color: #a9ccef;
+}
+
+/* PAGE CONTENT */
+
+#cloud-shell .page-root {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 30px 34px 70px;
+}
+
+#cloud-shell .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+#cloud-shell .eyebrow {
+  color: #1681d6;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+#cloud-shell .page-header h1 {
+  margin: 8px 0 6px;
+  font-size: clamp(23px, 2.4vw, 32px);
+  font-weight: 800;
+  letter-spacing: -.8px;
+  color: #102c4e;
+}
+
+#cloud-shell .page-header p {
+  margin: 0;
+  font-size: 13px;
+  color: #7e91a6;
+}
+
+#cloud-shell .cloud-readonly {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: #e5f1fe;
+  color: #086fcb;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* CARDS */
+
+#cloud-shell .card {
+  min-width: 0;
+  background: white;
+  border: 1px solid #e4ecf5;
+  border-radius: 15px;
+  box-shadow: 0 5px 22px rgba(20, 52, 85, .035);
+  overflow: hidden;
+}
+
+#cloud-shell .cloud-hero {
+  min-height: 200px;
+  padding: 32px;
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  background:
+    radial-gradient(
+      ellipse at 95% 20%,
+      #daefff 0%, transparent 50%
+    ),
+    linear-gradient(110deg, #fff 35%, #eef8ff);
+}
+
+#cloud-shell .cloud-hero h2 {
+  margin: 12px 0 8px;
+  color: #0d3763;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 800;
+  letter-spacing: -.8px;
+}
+
+#cloud-shell .cloud-hero p {
+  margin: 0 0 18px;
+  color: #7088a1;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* DASHBOARD METRICS */
+
+#cloud-shell .stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 26px;
+}
+
+#cloud-shell .stat-card {
+  padding: 22px;
+  min-height: 145px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#cloud-shell .stat-label {
+  color: #71869b;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+#cloud-shell .stat-value {
+  margin: 10px 0 8px;
+  color: #12395f;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+#cloud-shell .stat-card small {
+  color: #98aabd;
+  font-size: 11px;
+}
+
+#cloud-shell .cloud-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0 13px;
+}
+
+#cloud-shell .cloud-section-head h3 {
+  margin: 0;
+  color: #143655;
+  font-size: 17px;
+}
+
+/* TABLES */
+
+#cloud-shell .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#cloud-shell .data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+
+#cloud-shell .data-table th {
+  padding: 17px 18px;
+  background: #f8fafd;
+  color: #70869d;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  border-bottom: 1px solid #e8eef6;
+}
+
+#cloud-shell .data-table td {
+  padding: 16px 18px;
+  color: #304b67;
+  border-bottom: 1px solid #edf2f7;
+}
+
+#cloud-shell .data-table td strong {
+  color: #125a9e;
+}
+
+#cloud-shell .data-table tbody tr:hover {
+  background: #f8fbff;
+}
+
+#cloud-shell .data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+#cloud-shell .record-empty {
+  padding: 38px 20px;
+  text-align: center;
+  color: #8297ac;
+  font-size: 13px;
+}
+
+#cloud-shell .notice {
+  padding: 20px;
+  background: #fff4ed;
+  border: 1px solid #f2d3bd;
+  border-radius: 10px;
+  color: #925023;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#cloud-shell .card-pad {
+  padding: 25px;
+}
+
+#cloud-shell .cloud-footnote {
+  margin-top: 14px;
+  color: #8296a9;
+  font-size: 11px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1150px) {
+  #cloud-shell .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #cloud-shell .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #cloud-shell .top-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 650px) {
+  #cloud-shell.shell {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+
+  #cloud-shell .rail {
+    width: 60px;
+    padding: 15px 5px;
+  }
+
+  #cloud-shell .brand-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+  }
+
+  #cloud-shell .brand-icon img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  #cloud-shell .nav-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  #cloud-shell .page-root {
+    padding: 20px 15px;
+  }
+
+  #cloud-shell .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #cloud-shell .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #cloud-shell .global-search input {
+    width: 125px;
+  }
+
+  #cloud-shell .cloud-hero {
+    padding: 22px;
+  }
+}
+
+/* TASK 6C.3C — CLOUD CARRIER MANAGEMENT */
+
+#cloud-shell .cloud-carrier-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 16px;
+}
+
+#cloud-shell .cloud-carrier-primary,
+#cloud-shell .btn.cloud-carrier-primary {
+  background: #126ccb;
+  color: #fff;
+  border: 1px solid #126ccb;
+  border-radius: 9px;
+  padding: 11px 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#cloud-shell .cloud-carrier-primary:hover,
+#cloud-shell .btn.cloud-carrier-primary:hover {
+  background: #0757aa;
+  color: #fff;
+}
+
+#cloud-shell .cloud-carrier-dialog {
+  width: min(560px, calc(100vw - 28px));
+  max-height: min(90vh, 850px);
+  overflow-y: auto;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #dce7f2;
+  border-radius: 18px;
+  background: #fff;
+  color: #173755;
+  box-shadow: 0 24px 85px rgba(9, 34, 65, .25);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+#cloud-shell .cloud-carrier-dialog:not([open]) {
+  display: none !important;
+}
+
+#cloud-shell .cloud-carrier-dialog::backdrop {
+  background: rgba(9, 26, 47, .62);
+}
+
+#cloud-shell .cloud-carrier-dialog form {
+  padding: 26px;
+}
+
+#cloud-shell .cloud-carrier-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e5edf5;
+}
+
+#cloud-shell .cloud-carrier-eyebrow {
+  color: #1675cf;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+#cloud-shell .cloud-carrier-heading h2 {
+  margin: 7px 0;
+  font-size: 24px;
+  color: #102f52;
+}
+
+#cloud-shell .cloud-carrier-heading p,
+#cloud-shell .cloud-carrier-pricing p {
+  margin: 6px 0 0;
+  color: #758ba2;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#cloud-shell .cloud-carrier-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  background: #eef4fa;
+  border: none;
+  border-radius: 9px;
+  color: #365a7c;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+#cloud-shell .cloud-carrier-identity {
+  min-width: 0;
+  margin: 20px 0;
+  padding: 0;
+  border: none;
+}
+
+#cloud-shell .cloud-carrier-identity legend,
+#cloud-shell .cloud-carrier-pricing h3 {
+  margin-bottom: 14px;
+  color: #183b60;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+#cloud-shell .cloud-carrier-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+#cloud-shell .cloud-carrier-dialog label {
+  display: block;
+  margin: 15px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #33516d;
+}
+
+#cloud-shell .cloud-carrier-dialog input,
+#cloud-shell .cloud-carrier-dialog select {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #ccdae9;
+  border-radius: 9px;
+  font-size: 13px;
+  color: #193856;
+}
+
+#cloud-shell .cloud-carrier-dialog input:focus,
+#cloud-shell .cloud-carrier-dialog select:focus {
+  outline: 2px solid #93c5f9;
+  outline-offset: 1px;
+}
+
+#cloud-shell .cloud-carrier-pricing {
+  padding: 19px;
+  margin-top: 15px;
+  background: #f5f9fe;
+  border: 1px solid #e5edf6;
+  border-radius: 12px;
+}
+
+#cloud-shell .cloud-carrier-dialog small {
+  display: block;
+  margin-top: 6px;
+  color: #8193a6;
+  font-size: 11px;
+}
+
+#cloud-shell .cloud-carrier-dialog [hidden] {
+  display: none !important;
+}
+
+#cloud-shell .cloud-carrier-error {
+  margin-top: 16px;
+  padding: 12px;
+  background: #fff1f0;
+  border: 1px solid #f2c7c4;
+  border-radius: 9px;
+  color: #a42c28;
+  font-size: 12px;
+}
+
+#cloud-shell .cloud-carrier-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 22px;
+}
+
+#cloud-shell .cloud-carrier-actions button {
+  min-height: 40px;
+  padding: 0 19px;
+  font-size: 12px;
+}
+
+#cloud-shell .cloud-carrier-secondary {
+  border: 1px solid #d6e2ee;
+  border-radius: 9px;
+  background: #fff;
+  color: #315674;
+  cursor: pointer;
+}
+
+#cloud-shell .cloud-carrier-actions button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  #cloud-shell .cloud-carrier-dialog form {
+    padding: 18px;
+  }
+
+  #cloud-shell .cloud-carrier-fields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  #cloud-shell .cloud-carrier-toolbar {
+    justify-content: stretch;
+  }
+
+  #cloud-shell .cloud-carrier-toolbar button {
+    width: 100%;
+  }
+}
+
+#cloud-shell .carrier-access-dialog .cloud-carrier-heading,
+#cloud-shell .carrier-access-dialog section {
+  padding: 16px 26px;
+}
+
+#cloud-shell .carrier-access-dialog section {
+  border-top: 1px solid #e5edf5;
+}
+
+#cloud-shell .carrier-access-dialog h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+#cloud-shell .carrier-access-dialog ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#cloud-shell .carrier-access-dialog li {
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+#cloud-shell .carrier-access-dialog .carrier-access-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#cloud-shell .carrier-access-account button {
+  padding: 6px 10px;
+}
+
+#cloud-shell .carrier-access-dialog > p {
+  margin: 0 26px 12px;
+  font-size: 13px;
+}
+
+#cloud-shell .carrier-access-dialog > p:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Task 6C.3D — Broker Management */
+
+#cloud-shell .cloud-broker-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+#cloud-shell .cloud-broker-primary {
+  border: 1px solid #126ccb;
+  border-radius: 9px;
+  background: #126ccb;
+  color: white;
+  padding: 11px 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#cloud-shell .cloud-broker-primary:hover {
+  background: #0757aa;
+}
+
+#cloud-shell .cloud-broker-dialog {
+  width: min(520px, calc(100vw - 24px));
+  max-height: 90vh;
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #dce7f2;
+  border-radius: 18px;
+  color: #173755;
+  box-shadow: 0 24px 85px rgba(9,34,65,.25);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+#cloud-shell .cloud-broker-dialog:not([open]) {
+  display: none !important;
+}
+
+#cloud-shell .cloud-broker-dialog::backdrop {
+  background: rgba(9,26,47,.62);
+}
+
+#cloud-shell .cloud-broker-dialog form {
+  padding: 26px;
+}
+
+#cloud-shell .cloud-broker-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e5edf5;
+}
+
+#cloud-shell .cloud-broker-eyebrow {
+  color: #1675cf;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+#cloud-shell .cloud-broker-heading h2 {
+  margin: 7px 0;
+  font-size: 24px;
+  color: #102f52;
+}
+
+#cloud-shell .cloud-broker-heading p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #758ba2;
+}
+
+#cloud-shell .cloud-broker-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 9px;
+  background: #eef4fa;
+  color: #365a7c;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+#cloud-shell .cloud-broker-fields {
+  padding-top: 8px;
+}
+
+#cloud-shell .cloud-broker-fields label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #33516d;
+}
+
+#cloud-shell .cloud-broker-fields input {
+  display: block;
+  width: 100%;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid #ccdae9;
+  border-radius: 9px;
+  background: white;
+  font-size: 13px;
+  color: #193856;
+}
+
+#cloud-shell .cloud-broker-fields input:focus {
+  outline: 2px solid #93c5f9;
+  outline-offset: 1px;
+}
+
+#cloud-shell .cloud-broker-error {
+  padding: 12px;
+  margin-top: 18px;
+  border: 1px solid #f2c7c4;
+  border-radius: 9px;
+  background: #fff1f0;
+  color: #a42c28;
+  font-size: 12px;
+}
+
+#cloud-shell .cloud-broker-dialog [hidden] {
+  display: none !important;
+}
+
+#cloud-shell .cloud-broker-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 24px;
+}
+
+#cloud-shell .cloud-broker-actions button {
+  min-height: 41px;
+  padding: 0 18px;
+  border-radius: 9px;
+}
+
+#cloud-shell .cloud-broker-secondary {
+  border: 1px solid #d6e2ee;
+  background: white;
+  color: #315674;
+  cursor: pointer;
+}
+
+#cloud-shell .cloud-broker-actions button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  #cloud-shell .cloud-broker-dialog form {
+    padding: 18px;
+  }
+
+  #cloud-shell .cloud-broker-toolbar button {
+    width: 100%;
+  }
+}
+
+/* Task 6C.3E-B — Secure Load Management */
+
+#cloud-shell .cloud-load-dialog {
+  width: min(700px, calc(100vw - 24px));
+}
+
+#cloud-shell .cloud-load-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  row-gap: 4px;
+}
+
+#cloud-shell .cloud-load-full {
+  grid-column: 1 / -1;
+}
+
+#cloud-shell .cloud-load-fields select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid #ccdae9;
+  border-radius: 9px;
+  background: #fff;
+  color: #193856;
+  font-size: 13px;
+}
+
+#cloud-shell .cloud-load-fields select:focus {
+  outline: 2px solid #93c5f9;
+  outline-offset: 1px;
+}
+
+#cloud-shell .cloud-load-fields input {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+#cloud-shell .cloud-load-help {
+  display: block;
+  margin-top: 7px;
+  color: #71869d;
+  font-size: 11px;
+}
+
+#cloud-shell .cloud-load-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+#cloud-shell .cloud-load-toolbar button {
+  border: 1px solid #126ccb;
+  border-radius: 9px;
+  background: #126ccb;
+  color: #fff;
+  font-weight: 700;
+  padding: 11px 18px;
+  cursor: pointer;
+}
+
+#cloud-shell .cloud-load-toolbar button:hover {
+  background: #0757aa;
+}
+
+#cloud-shell .cloud-load-toolbar button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  #cloud-shell .cloud-load-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #cloud-shell .cloud-load-full {
+    grid-column: auto;
+  }
+
+  #cloud-shell .cloud-load-toolbar button {
+    width: 100%;
+  }
+}
+
+/* Task 6C.3E-C3 — Fleet Management */
+
+#cloud-shell #cloud-fleet-dialog,
+#cloud-shell #cloud-assignment-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+#cloud-shell #cloud-fleet-dialog select,
+#cloud-shell #cloud-assignment-dialog select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 43px;
+  padding: 0 12px;
+  border: 1px solid #ccdae9;
+  border-radius: 9px;
+  background: white;
+  color: #193856;
+  font-size: 13px;
+}
+
+#cloud-shell #cloud-fleet-dialog select:focus,
+#cloud-shell #cloud-assignment-dialog select:focus {
+  outline: 2px solid #93c5f9;
+  outline-offset: 1px;
+}
+
+#cloud-shell #cloud-fleet-dialog [hidden],
+#cloud-shell #cloud-assignment-dialog [hidden] {
+  display: none !important;
+}
+
+#cloud-shell .cloud-fleet-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+#cloud-shell .cloud-fleet-toolbar button {
+  border: 1px solid #126ccb;
+  border-radius: 9px;
+  background: #126ccb;
+  color: white;
+  font-weight: 700;
+  padding: 11px 18px;
+  cursor: pointer;
+}
+
+#cloud-shell .cloud-fleet-toolbar button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+#cloud-shell .cloud-resource-actions {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ===========================================
+   TASK 6C.3E-D4 — LOAD STATUS WORKFLOW
+   =========================================== */
+
+#cloud-shell .cloud-flow-dialog {
+  box-sizing: border-box;
+  width: min(560px, calc(100vw - 24px));
+  max-height: 90vh;
+  margin: auto;
+  padding: 26px;
+  overflow-y: auto;
+  border: 1px solid #dce6f1;
+  border-radius: 16px;
+  background: #fff;
+  color: #183653;
+  box-shadow: 0 24px 70px #102a4b35;
+}
+
+#cloud-shell .cloud-flow-dialog::backdrop {
+  background: rgba(10, 24, 44, 0.65);
+}
+
+#cloud-shell .cloud-flow-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+#cloud-shell .cloud-flow-header h2 {
+  margin: 5px 0;
+  color: #14395c;
+  font-size: 21px;
+}
+
+#cloud-shell .cloud-flow-eyebrow {
+  margin: 0;
+  color: #3778ba;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+#cloud-shell .cloud-flow-close {
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+#cloud-shell .cloud-flow-load {
+  color: #385773;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#cloud-shell .cloud-flow-transition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 15px 0;
+  padding: 15px;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #174974;
+  font-weight: 700;
+}
+
+#cloud-shell .cloud-flow-description {
+  margin-bottom: 20px;
+  color: #536b83;
+  line-height: 1.6;
+}
+
+#cloud-shell .cloud-flow-dialog label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#cloud-shell .cloud-flow-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 95px;
+  padding: 12px;
+  border: 1px solid #ccd9e6;
+  border-radius: 9px;
+  background: white;
+  color: #17324e;
+  font: inherit;
+  resize: vertical;
+}
+
+#cloud-shell .cloud-flow-dialog small {
+  display: block;
+  margin-top: 6px;
+  color: #6b7f96;
+}
+
+#cloud-shell .cloud-flow-error {
+  margin-top: 15px;
+  padding: 11px;
+  border-radius: 8px;
+  background: #fff1f2;
+  color: #b42335;
+  font-size: 13px;
+}
+
+#cloud-shell .cloud-flow-buttons,
+#cloud-shell .cloud-workflow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  align-items: center;
+}
+
+#cloud-shell .cloud-flow-buttons {
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+
+#cloud-shell .cloud-flow-primary,
+#cloud-shell .cloud-flow-secondary {
+  padding: 11px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#cloud-shell .cloud-flow-primary {
+  border: 1px solid #126ccb;
+  background: #126ccb;
+  color: white;
+}
+
+#cloud-shell .cloud-flow-secondary {
+  border: 1px solid #d4e0ed;
+  background: #f4f7fb;
+  color: #24496d;
+}
+
+#cloud-shell .cloud-flow-primary:disabled,
+#cloud-shell .cloud-flow-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#cloud-shell .cloud-workflow-actions .btn {
+  white-space: nowrap;
+}
+
+#cloud-shell .cloud-workflow-actions
+[data-cloud-status-next="cancelled"] {
+  color: #b42335;
+  border-color: #e8b0b8;
+}
+
+#cloud-shell .cloud-history-entry {
+  padding: 14px 0;
+  border-bottom: 1px solid #e7edf4;
+}
+
+#cloud-shell .cloud-history-entry strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #153b60;
+}
+
+#cloud-shell .cloud-history-entry p {
+  margin: 5px 0;
+  color: #60758a;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#cloud-shell .cloud-history-content {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+#cloud-shell .cloud-flow-dialog [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  #cloud-shell .cloud-flow-dialog {
+    padding: 18px;
+  }
+
+  #cloud-shell .cloud-workflow-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* ===========================================
+   DISPATCHLY TMS — TASK 6C.3E-E4
+   SECURE POD MANAGEMENT UI
+   =========================================== */
+
+#cloud-shell .cloud-pod-dialog {
+  box-sizing: border-box;
+  width: min(720px, calc(100vw - 24px));
+  max-height: 90vh;
+  margin: auto;
+  padding: 25px;
+  overflow-y: auto;
+  border: 1px solid #dce6ef;
+  border-radius: 16px;
+  background: #fff;
+  color: #173653;
+  box-shadow: 0 25px 75px #102a4b45;
+}
+
+#cloud-shell .cloud-pod-review-dialog {
+  width: min(510px, calc(100vw - 24px));
+}
+
+#cloud-shell .cloud-pod-dialog::backdrop {
+  background: rgba(8, 24, 43, .7);
+}
+
+#cloud-shell .cloud-pod-dialog [hidden] {
+  display: none !important;
+}
+
+#cloud-shell .cloud-pod-heading,
+#cloud-shell .cloud-pod-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#cloud-shell .cloud-pod-heading {
+  margin-bottom: 20px;
+}
+
+#cloud-shell .cloud-pod-heading h2 {
+  margin: 5px 0 7px;
+  color: #143c62;
+  font-size: 22px;
+}
+
+#cloud-shell .cloud-pod-heading p {
+  margin: 5px 0;
+  color: #647c91;
+}
+
+#cloud-shell .cloud-pod-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: #2874b8 !important;
+}
+
+#cloud-shell .cloud-pod-close {
+  border: 0;
+  background: transparent;
+  color: #536a80;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+#cloud-shell .cloud-pod-overview {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 15px;
+  background: #eff6ff;
+  border-radius: 10px;
+}
+
+#cloud-shell .cloud-pod-overview span {
+  font-size: 13px;
+  color: #60758b;
+}
+
+#cloud-shell .cloud-pod-overview strong {
+  color: #153f67;
+  font-size: 13px;
+}
+
+#cloud-shell .cloud-pod-section,
+#cloud-shell #cloud-pod-upload-form {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #e0e8f1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+#cloud-shell .cloud-pod-section h3,
+#cloud-shell #cloud-pod-upload-form h3 {
+  margin: 0 0 12px;
+  color: #173e60;
+  font-size: 16px;
+}
+
+#cloud-shell .cloud-pod-dialog label {
+  display: block;
+  margin: 12px 0 7px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+#cloud-shell .cloud-pod-dialog input[type="file"],
+#cloud-shell .cloud-pod-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd8e5;
+  border-radius: 8px;
+  background: #fff;
+  color: #173653;
+  font: inherit;
+}
+
+#cloud-shell .cloud-pod-dialog textarea {
+  resize: vertical;
+}
+
+#cloud-shell .cloud-pod-primary,
+#cloud-shell .cloud-pod-secondary {
+  padding: 10px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#cloud-shell .cloud-pod-primary {
+  border: 1px solid #126ccb;
+  background: #126ccb;
+  color: white;
+}
+
+#cloud-shell .cloud-pod-secondary {
+  border: 1px solid #d1dce8;
+  background: #f3f7fb;
+  color: #214c72;
+}
+
+#cloud-shell .cloud-pod-primary:disabled,
+#cloud-shell .cloud-pod-secondary:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+#cloud-shell #cloud-pod-upload-save {
+  margin-top: 12px;
+}
+
+#cloud-shell .cloud-pod-document {
+  padding: 13px 0;
+  border-bottom: 1px solid #e7edf4;
+}
+
+#cloud-shell .cloud-pod-document:last-child {
+  border-bottom: 0;
+}
+
+#cloud-shell .cloud-pod-document strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #153d60;
+}
+
+#cloud-shell .cloud-pod-document p,
+#cloud-shell .cloud-pod-audit-entry p {
+  margin: 5px 0;
+  color: #647c91;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+#cloud-shell .cloud-pod-document-actions,
+#cloud-shell .cloud-pod-inline,
+#cloud-shell .cloud-pod-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#cloud-shell .cloud-pod-document-actions {
+  margin-top: 10px;
+}
+
+#cloud-shell .cloud-pod-inline {
+  margin-top: 8px;
+}
+
+#cloud-shell .cloud-pod-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border: 1px solid #d6e2ed;
+  border-radius: 20px;
+  background: #f3f7fb;
+  color: #4c637a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#cloud-shell .cloud-pod-status-verified {
+  background: #e9f8ef;
+  border-color: #bce3c7;
+  color: #176537;
+}
+
+#cloud-shell .cloud-pod-status-uploaded {
+  background: #edf5ff;
+  border-color: #c8ddf6;
+  color: #155a9c;
+}
+
+#cloud-shell .cloud-pod-status-rejected {
+  background: #fff0f1;
+  border-color: #f1c7cb;
+  color: #ad2637;
+}
+
+#cloud-shell .cloud-pod-error {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #f1c6ce;
+  border-radius: 9px;
+  background: #fff2f3;
+  color: #a72135;
+  overflow-wrap: anywhere;
+}
+
+#cloud-shell .cloud-pod-footer {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+#cloud-shell .cloud-pod-audit-entry {
+  padding: 11px 0;
+  border-bottom: 1px solid #e7edf4;
+}
+
+#cloud-shell .cloud-pod-audit-entry strong {
+  color: #153d60;
+}
+
+#cloud-shell .cloud-pod-help {
+  font-size: 12px;
+  color: #697f95;
+}
+
+#cloud-shell #cloud-pod-preview img,
+#cloud-shell #cloud-pod-preview iframe {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  margin-top: 12px;
+  border: 1px solid #dce6ee;
+  border-radius: 9px;
+  object-fit: contain;
+}
+
+#cloud-shell #cloud-pod-preview iframe {
+  height: 400px;
+}
+
+@media (max-width: 640px) {
+  #cloud-shell .cloud-pod-dialog {
+    padding: 17px;
+  }
+
+  #cloud-shell .cloud-pod-overview {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+}

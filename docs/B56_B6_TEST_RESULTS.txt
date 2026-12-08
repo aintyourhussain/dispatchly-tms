@@ -1,0 +1,41 @@
+OFFLINE TEST RESULTS — extracted source; no live Supabase calls
+
+PASS tests/test_database.py
+PASS tests/test_schema_baseline.py (reran against uploaded SQLite schema in temporary read-only copy)
+PASS tests/test_cities.py
+PASS tests/test_task6_auth.py
+PASS tests/test_workflow.py
+PASS tests/test_task6c3_carriers.py
+PASS tests/test_task6c_cloud.py
+PASS tests/test_task6c3d_brokers.py
+PASS tests/test_task6c3e_loads.py
+PASS tests/test_task6c3ec_assignments.py
+PASS tests/test_task6c3ee_e5_attestation_helper.py
+PASS tests/test_task6c3ec_fleet.py
+PASS tests/test_task6c3ed_workflow.py
+PASS tests/test_task6c3ee_pod.py
+PASS tests/test_task6c3ee_e5_download_integrity.py
+PASS tests/test_task6c3ee_e5c_recovery.py
+PASS tests/test_task_b2_cloud_invoices.py
+PASS tests/test_task_b5_cloud_invoice_pdf.py
+PASS tests/test_task_b3_cloud_invoice_preview.py
+PASS tests/test_task_b4_cloud_billing_ui.js
+PASS tests/test_task_b56_b6_invoice_lifecycle.py
+PASS tests/test_task_b6_invoice_actions.js
+
+22/22 test scripts passed (schema baseline initially failed because DB intentionally excluded; rerun passed).
+
+PASS: issuance forwards identity only; no client invoice number or price
+PASS: finance permissions, owner/manager void restriction, agency/session rejection
+PASS: partial/full payment contract, strict cents and extra fields
+PASS: history and void contract
+PASS: uncertain results, conflicts, invalid responses, history reconciliation, SQLite isolation
+PASS: PDF draft
+PASS: PDF issued
+PASS: PDF paid
+PASS: PDF void
+ALL B56/B6 MOCK API AND PDF CHECKS PASSED
+ALL B6 JS ACTION CHECKS PASSED
+
+Python compile and JavaScript syntax checks passed. Official issued, paid and void PDF HTTP mock tests passed.
+No PostgreSQL server available; migrations/SQL rollback/concurrency/real JWT/browser tests pending.

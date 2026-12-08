@@ -1,0 +1,49 @@
+
+# Python
+.venv/
+frontend/node_modules/
+frontend/dist/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets and environment configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Uploaded carrier documents
+data/uploads/
+
+# Generated files
+data/us_places_2025.json
+data/us_places_sources.json
+data/.us_city_download_attempted
+.pdf-preview/
+sample-weekly-invoice.pdf
+
+# Logs
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+.env.development
+
+.venv_old/
+supabase/.temp/
+reports/
+*.bak

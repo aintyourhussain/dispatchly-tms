@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0c2b4a" />
+  <title>Dashboard | Dispatchly TMS</title>
+  <link rel="icon" href="/static/assets/original-truck-mark.png" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="single-workspace">
+  <div class="shell">
+    <aside class="rail" aria-label="Main navigation">
+      <button class="workspace-brand" id="home-logo" aria-label="Dispatchly TMS Dashboard"><img src="/static/assets/original-truck-mark.png" alt="" /><span>Dispatchly TMS</span></button>
+      <nav id="primary-nav" class="rail-nav"></nav>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="crumbs"><span>Workspace</span><span class="sep" aria-hidden="true">/</span><strong id="breadcrumb">Dashboard</strong></div>
+        <div class="top-actions">
+          <div class="global-search"><span class="search-ico" aria-hidden="true">⌕</span><input id="global-search" type="search" aria-label="Search loads" placeholder="Search loads" /></div>
+          <button type="button" class="round-button" id="alert-button" title="Open POD Management" aria-label="Open POD Management"><span class="outline-icon" aria-hidden="true">▤</span><span id="alert-count" class="notification-dot"></span></button>
+        </div>
+      </header>
+      <main id="page-root" class="page-root" tabindex="-1"></main>
+    </div>
+  </div>
+  <div id="toast-region" aria-live="polite" class="toast-region"></div>
+  <div id="modal-root"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

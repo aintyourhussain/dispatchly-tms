@@ -1,0 +1,1226 @@
+[
+ {
+  "city": "Albany",
+  "state": "NY"
+ },
+ {
+  "city": "Albuquerque",
+  "state": "NM"
+ },
+ {
+  "city": "Alexandria",
+  "state": "VA"
+ },
+ {
+  "city": "Allentown",
+  "state": "PA"
+ },
+ {
+  "city": "Amarillo",
+  "state": "TX"
+ },
+ {
+  "city": "Anaheim",
+  "state": "CA"
+ },
+ {
+  "city": "Anchorage",
+  "state": "AK"
+ },
+ {
+  "city": "Ann Arbor",
+  "state": "MI"
+ },
+ {
+  "city": "Arlington",
+  "state": "TX"
+ },
+ {
+  "city": "Asheville",
+  "state": "NC"
+ },
+ {
+  "city": "Athens",
+  "state": "GA"
+ },
+ {
+  "city": "Atlanta",
+  "state": "GA"
+ },
+ {
+  "city": "Atlantic City",
+  "state": "NJ"
+ },
+ {
+  "city": "Augusta",
+  "state": "GA"
+ },
+ {
+  "city": "Aurora",
+  "state": "CO"
+ },
+ {
+  "city": "Austin",
+  "state": "TX"
+ },
+ {
+  "city": "Bakersfield",
+  "state": "CA"
+ },
+ {
+  "city": "Baltimore",
+  "state": "MD"
+ },
+ {
+  "city": "Bangor",
+  "state": "ME"
+ },
+ {
+  "city": "Baton Rouge",
+  "state": "LA"
+ },
+ {
+  "city": "Beaumont",
+  "state": "TX"
+ },
+ {
+  "city": "Bellevue",
+  "state": "WA"
+ },
+ {
+  "city": "Bend",
+  "state": "OR"
+ },
+ {
+  "city": "Bethlehem",
+  "state": "PA"
+ },
+ {
+  "city": "Birmingham",
+  "state": "AL"
+ },
+ {
+  "city": "Bismarck",
+  "state": "ND"
+ },
+ {
+  "city": "Boise",
+  "state": "ID"
+ },
+ {
+  "city": "Boston",
+  "state": "MA"
+ },
+ {
+  "city": "Boulder",
+  "state": "CO"
+ },
+ {
+  "city": "Bowling Green",
+  "state": "KY"
+ },
+ {
+  "city": "Brandon",
+  "state": "MS"
+ },
+ {
+  "city": "Bridgeport",
+  "state": "CT"
+ },
+ {
+  "city": "Brooklyn Park",
+  "state": "MN"
+ },
+ {
+  "city": "Brownsville",
+  "state": "TX"
+ },
+ {
+  "city": "Buffalo",
+  "state": "NY"
+ },
+ {
+  "city": "Burlington",
+  "state": "VT"
+ },
+ {
+  "city": "Cambridge",
+  "state": "MA"
+ },
+ {
+  "city": "Camden",
+  "state": "NJ"
+ },
+ {
+  "city": "Canton",
+  "state": "OH"
+ },
+ {
+  "city": "Carson City",
+  "state": "NV"
+ },
+ {
+  "city": "Cedar Rapids",
+  "state": "IA"
+ },
+ {
+  "city": "Champaign",
+  "state": "IL"
+ },
+ {
+  "city": "Charleston",
+  "state": "SC"
+ },
+ {
+  "city": "Charleston",
+  "state": "WV"
+ },
+ {
+  "city": "Charlotte",
+  "state": "NC"
+ },
+ {
+  "city": "Chattanooga",
+  "state": "TN"
+ },
+ {
+  "city": "Chesapeake",
+  "state": "VA"
+ },
+ {
+  "city": "Cheyenne",
+  "state": "WY"
+ },
+ {
+  "city": "Chicago",
+  "state": "IL"
+ },
+ {
+  "city": "Chico",
+  "state": "CA"
+ },
+ {
+  "city": "Cincinnati",
+  "state": "OH"
+ },
+ {
+  "city": "Clarksville",
+  "state": "TN"
+ },
+ {
+  "city": "Cleveland",
+  "state": "OH"
+ },
+ {
+  "city": "Colorado Springs",
+  "state": "CO"
+ },
+ {
+  "city": "Columbia",
+  "state": "MO"
+ },
+ {
+  "city": "Columbia",
+  "state": "SC"
+ },
+ {
+  "city": "Columbus",
+  "state": "GA"
+ },
+ {
+  "city": "Columbus",
+  "state": "OH"
+ },
+ {
+  "city": "Concord",
+  "state": "NH"
+ },
+ {
+  "city": "Corpus Christi",
+  "state": "TX"
+ },
+ {
+  "city": "Covington",
+  "state": "KY"
+ },
+ {
+  "city": "Dallas",
+  "state": "TX"
+ },
+ {
+  "city": "Davenport",
+  "state": "IA"
+ },
+ {
+  "city": "Dayton",
+  "state": "OH"
+ },
+ {
+  "city": "Daytona Beach",
+  "state": "FL"
+ },
+ {
+  "city": "Decatur",
+  "state": "AL"
+ },
+ {
+  "city": "Delaware",
+  "state": "OH"
+ },
+ {
+  "city": "Denver",
+  "state": "CO"
+ },
+ {
+  "city": "Des Moines",
+  "state": "IA"
+ },
+ {
+  "city": "Detroit",
+  "state": "MI"
+ },
+ {
+  "city": "Dover",
+  "state": "DE"
+ },
+ {
+  "city": "Dubuque",
+  "state": "IA"
+ },
+ {
+  "city": "Duluth",
+  "state": "MN"
+ },
+ {
+  "city": "Durham",
+  "state": "NC"
+ },
+ {
+  "city": "Eau Claire",
+  "state": "WI"
+ },
+ {
+  "city": "El Paso",
+  "state": "TX"
+ },
+ {
+  "city": "Elizabeth",
+  "state": "NJ"
+ },
+ {
+  "city": "Elkhart",
+  "state": "IN"
+ },
+ {
+  "city": "Erie",
+  "state": "PA"
+ },
+ {
+  "city": "Eugene",
+  "state": "OR"
+ },
+ {
+  "city": "Evansville",
+  "state": "IN"
+ },
+ {
+  "city": "Fairbanks",
+  "state": "AK"
+ },
+ {
+  "city": "Fargo",
+  "state": "ND"
+ },
+ {
+  "city": "Fayetteville",
+  "state": "AR"
+ },
+ {
+  "city": "Fayetteville",
+  "state": "NC"
+ },
+ {
+  "city": "Flagstaff",
+  "state": "AZ"
+ },
+ {
+  "city": "Flint",
+  "state": "MI"
+ },
+ {
+  "city": "Florence",
+  "state": "SC"
+ },
+ {
+  "city": "Fontana",
+  "state": "CA"
+ },
+ {
+  "city": "Fort Collins",
+  "state": "CO"
+ },
+ {
+  "city": "Fort Lauderdale",
+  "state": "FL"
+ },
+ {
+  "city": "Fort Myers",
+  "state": "FL"
+ },
+ {
+  "city": "Fort Smith",
+  "state": "AR"
+ },
+ {
+  "city": "Fort Wayne",
+  "state": "IN"
+ },
+ {
+  "city": "Fort Worth",
+  "state": "TX"
+ },
+ {
+  "city": "Fremont",
+  "state": "CA"
+ },
+ {
+  "city": "Fresno",
+  "state": "CA"
+ },
+ {
+  "city": "Gainesville",
+  "state": "FL"
+ },
+ {
+  "city": "Gary",
+  "state": "IN"
+ },
+ {
+  "city": "Glendale",
+  "state": "AZ"
+ },
+ {
+  "city": "Grand Forks",
+  "state": "ND"
+ },
+ {
+  "city": "Grand Junction",
+  "state": "CO"
+ },
+ {
+  "city": "Grand Prairie",
+  "state": "TX"
+ },
+ {
+  "city": "Grand Rapids",
+  "state": "MI"
+ },
+ {
+  "city": "Great Falls",
+  "state": "MT"
+ },
+ {
+  "city": "Green Bay",
+  "state": "WI"
+ },
+ {
+  "city": "Greensboro",
+  "state": "NC"
+ },
+ {
+  "city": "Greenville",
+  "state": "SC"
+ },
+ {
+  "city": "Gulfport",
+  "state": "MS"
+ },
+ {
+  "city": "Hagerstown",
+  "state": "MD"
+ },
+ {
+  "city": "Hampton",
+  "state": "VA"
+ },
+ {
+  "city": "Harrisburg",
+  "state": "PA"
+ },
+ {
+  "city": "Hartford",
+  "state": "CT"
+ },
+ {
+  "city": "Hattiesburg",
+  "state": "MS"
+ },
+ {
+  "city": "Helena",
+  "state": "MT"
+ },
+ {
+  "city": "Henderson",
+  "state": "NV"
+ },
+ {
+  "city": "Hickory",
+  "state": "NC"
+ },
+ {
+  "city": "Hilo",
+  "state": "HI"
+ },
+ {
+  "city": "Honolulu",
+  "state": "HI"
+ },
+ {
+  "city": "Houston",
+  "state": "TX"
+ },
+ {
+  "city": "Huntsville",
+  "state": "AL"
+ },
+ {
+  "city": "Independence",
+  "state": "MO"
+ },
+ {
+  "city": "Indianapolis",
+  "state": "IN"
+ },
+ {
+  "city": "Iowa City",
+  "state": "IA"
+ },
+ {
+  "city": "Irvine",
+  "state": "CA"
+ },
+ {
+  "city": "Irving",
+  "state": "TX"
+ },
+ {
+  "city": "Jackson",
+  "state": "MS"
+ },
+ {
+  "city": "Jackson",
+  "state": "TN"
+ },
+ {
+  "city": "Jacksonville",
+  "state": "FL"
+ },
+ {
+  "city": "Jersey City",
+  "state": "NJ"
+ },
+ {
+  "city": "Johnson City",
+  "state": "TN"
+ },
+ {
+  "city": "Jonesboro",
+  "state": "AR"
+ },
+ {
+  "city": "Joplin",
+  "state": "MO"
+ },
+ {
+  "city": "Juneau",
+  "state": "AK"
+ },
+ {
+  "city": "Kalamazoo",
+  "state": "MI"
+ },
+ {
+  "city": "Kansas City",
+  "state": "KS"
+ },
+ {
+  "city": "Kansas City",
+  "state": "MO"
+ },
+ {
+  "city": "Kearney",
+  "state": "NE"
+ },
+ {
+  "city": "Kennewick",
+  "state": "WA"
+ },
+ {
+  "city": "Knoxville",
+  "state": "TN"
+ },
+ {
+  "city": "Lafayette",
+  "state": "LA"
+ },
+ {
+  "city": "Lake Charles",
+  "state": "LA"
+ },
+ {
+  "city": "Lakewood",
+  "state": "CO"
+ },
+ {
+  "city": "Lancaster",
+  "state": "PA"
+ },
+ {
+  "city": "Lansing",
+  "state": "MI"
+ },
+ {
+  "city": "Laredo",
+  "state": "TX"
+ },
+ {
+  "city": "Las Cruces",
+  "state": "NM"
+ },
+ {
+  "city": "Las Vegas",
+  "state": "NV"
+ },
+ {
+  "city": "Lawrence",
+  "state": "KS"
+ },
+ {
+  "city": "Lexington",
+  "state": "KY"
+ },
+ {
+  "city": "Lincoln",
+  "state": "NE"
+ },
+ {
+  "city": "Little Rock",
+  "state": "AR"
+ },
+ {
+  "city": "Long Beach",
+  "state": "CA"
+ },
+ {
+  "city": "Longview",
+  "state": "TX"
+ },
+ {
+  "city": "Los Angeles",
+  "state": "CA"
+ },
+ {
+  "city": "Louisville",
+  "state": "KY"
+ },
+ {
+  "city": "Lubbock",
+  "state": "TX"
+ },
+ {
+  "city": "Macon",
+  "state": "GA"
+ },
+ {
+  "city": "Madison",
+  "state": "WI"
+ },
+ {
+  "city": "Manchester",
+  "state": "NH"
+ },
+ {
+  "city": "Manhattan",
+  "state": "KS"
+ },
+ {
+  "city": "Memphis",
+  "state": "TN"
+ },
+ {
+  "city": "Meridian",
+  "state": "MS"
+ },
+ {
+  "city": "Mesa",
+  "state": "AZ"
+ },
+ {
+  "city": "Miami",
+  "state": "FL"
+ },
+ {
+  "city": "Miami Beach",
+  "state": "FL"
+ },
+ {
+  "city": "Midland",
+  "state": "TX"
+ },
+ {
+  "city": "Milwaukee",
+  "state": "WI"
+ },
+ {
+  "city": "Minneapolis",
+  "state": "MN"
+ },
+ {
+  "city": "Missoula",
+  "state": "MT"
+ },
+ {
+  "city": "Mobile",
+  "state": "AL"
+ },
+ {
+  "city": "Modesto",
+  "state": "CA"
+ },
+ {
+  "city": "Montgomery",
+  "state": "AL"
+ },
+ {
+  "city": "Morgantown",
+  "state": "WV"
+ },
+ {
+  "city": "Mount Pleasant",
+  "state": "SC"
+ },
+ {
+  "city": "Murfreesboro",
+  "state": "TN"
+ },
+ {
+  "city": "Myrtle Beach",
+  "state": "SC"
+ },
+ {
+  "city": "Naperville",
+  "state": "IL"
+ },
+ {
+  "city": "Nashville",
+  "state": "TN"
+ },
+ {
+  "city": "New Bedford",
+  "state": "MA"
+ },
+ {
+  "city": "New Brunswick",
+  "state": "NJ"
+ },
+ {
+  "city": "New Haven",
+  "state": "CT"
+ },
+ {
+  "city": "New Orleans",
+  "state": "LA"
+ },
+ {
+  "city": "New York",
+  "state": "NY"
+ },
+ {
+  "city": "Newark",
+  "state": "NJ"
+ },
+ {
+  "city": "Newport News",
+  "state": "VA"
+ },
+ {
+  "city": "Norfolk",
+  "state": "VA"
+ },
+ {
+  "city": "Norman",
+  "state": "OK"
+ },
+ {
+  "city": "North Charleston",
+  "state": "SC"
+ },
+ {
+  "city": "Oakland",
+  "state": "CA"
+ },
+ {
+  "city": "Ocala",
+  "state": "FL"
+ },
+ {
+  "city": "Odessa",
+  "state": "TX"
+ },
+ {
+  "city": "Oklahoma City",
+  "state": "OK"
+ },
+ {
+  "city": "Olympia",
+  "state": "WA"
+ },
+ {
+  "city": "Omaha",
+  "state": "NE"
+ },
+ {
+  "city": "Ontario",
+  "state": "CA"
+ },
+ {
+  "city": "Orlando",
+  "state": "FL"
+ },
+ {
+  "city": "Overland Park",
+  "state": "KS"
+ },
+ {
+  "city": "Owensboro",
+  "state": "KY"
+ },
+ {
+  "city": "Palm Bay",
+  "state": "FL"
+ },
+ {
+  "city": "Panama City",
+  "state": "FL"
+ },
+ {
+  "city": "Pasadena",
+  "state": "TX"
+ },
+ {
+  "city": "Pensacola",
+  "state": "FL"
+ },
+ {
+  "city": "Peoria",
+  "state": "IL"
+ },
+ {
+  "city": "Philadelphia",
+  "state": "PA"
+ },
+ {
+  "city": "Phoenix",
+  "state": "AZ"
+ },
+ {
+  "city": "Pittsburgh",
+  "state": "PA"
+ },
+ {
+  "city": "Plano",
+  "state": "TX"
+ },
+ {
+  "city": "Portland",
+  "state": "ME"
+ },
+ {
+  "city": "Portland",
+  "state": "OR"
+ },
+ {
+  "city": "Portsmouth",
+  "state": "NH"
+ },
+ {
+  "city": "Providence",
+  "state": "RI"
+ },
+ {
+  "city": "Provo",
+  "state": "UT"
+ },
+ {
+  "city": "Pueblo",
+  "state": "CO"
+ },
+ {
+  "city": "Raleigh",
+  "state": "NC"
+ },
+ {
+  "city": "Rapid City",
+  "state": "SD"
+ },
+ {
+  "city": "Reading",
+  "state": "PA"
+ },
+ {
+  "city": "Reno",
+  "state": "NV"
+ },
+ {
+  "city": "Richmond",
+  "state": "VA"
+ },
+ {
+  "city": "Riverside",
+  "state": "CA"
+ },
+ {
+  "city": "Roanoke",
+  "state": "VA"
+ },
+ {
+  "city": "Rochester",
+  "state": "NY"
+ },
+ {
+  "city": "Rockford",
+  "state": "IL"
+ },
+ {
+  "city": "Rome",
+  "state": "GA"
+ },
+ {
+  "city": "Round Rock",
+  "state": "TX"
+ },
+ {
+  "city": "Sacramento",
+  "state": "CA"
+ },
+ {
+  "city": "Saint Cloud",
+  "state": "MN"
+ },
+ {
+  "city": "Saint Joseph",
+  "state": "MO"
+ },
+ {
+  "city": "Saint Louis",
+  "state": "MO"
+ },
+ {
+  "city": "Saint Paul",
+  "state": "MN"
+ },
+ {
+  "city": "Saint Petersburg",
+  "state": "FL"
+ },
+ {
+  "city": "Salem",
+  "state": "OR"
+ },
+ {
+  "city": "Salinas",
+  "state": "CA"
+ },
+ {
+  "city": "Salt Lake City",
+  "state": "UT"
+ },
+ {
+  "city": "San Antonio",
+  "state": "TX"
+ },
+ {
+  "city": "San Bernardino",
+  "state": "CA"
+ },
+ {
+  "city": "San Diego",
+  "state": "CA"
+ },
+ {
+  "city": "San Francisco",
+  "state": "CA"
+ },
+ {
+  "city": "San Jose",
+  "state": "CA"
+ },
+ {
+  "city": "San Marcos",
+  "state": "TX"
+ },
+ {
+  "city": "Santa Ana",
+  "state": "CA"
+ },
+ {
+  "city": "Santa Fe",
+  "state": "NM"
+ },
+ {
+  "city": "Santa Rosa",
+  "state": "CA"
+ },
+ {
+  "city": "Sarasota",
+  "state": "FL"
+ },
+ {
+  "city": "Savage",
+  "state": "MD"
+ },
+ {
+  "city": "Savage",
+  "state": "MN"
+ },
+ {
+  "city": "Savanna",
+  "state": "IL"
+ },
+ {
+  "city": "Savannah",
+  "state": "GA"
+ },
+ {
+  "city": "Savannah",
+  "state": "MO"
+ },
+ {
+  "city": "Savannah",
+  "state": "TN"
+ },
+ {
+  "city": "Schenectady",
+  "state": "NY"
+ },
+ {
+  "city": "Scottsdale",
+  "state": "AZ"
+ },
+ {
+  "city": "Scranton",
+  "state": "PA"
+ },
+ {
+  "city": "Seattle",
+  "state": "WA"
+ },
+ {
+  "city": "Shreveport",
+  "state": "LA"
+ },
+ {
+  "city": "Sioux City",
+  "state": "IA"
+ },
+ {
+  "city": "Sioux Falls",
+  "state": "SD"
+ },
+ {
+  "city": "South Bend",
+  "state": "IN"
+ },
+ {
+  "city": "Spartanburg",
+  "state": "SC"
+ },
+ {
+  "city": "Spokane",
+  "state": "WA"
+ },
+ {
+  "city": "Springfield",
+  "state": "IL"
+ },
+ {
+  "city": "Springfield",
+  "state": "MA"
+ },
+ {
+  "city": "Springfield",
+  "state": "MO"
+ },
+ {
+  "city": "Springfield",
+  "state": "OH"
+ },
+ {
+  "city": "Stamford",
+  "state": "CT"
+ },
+ {
+  "city": "State College",
+  "state": "PA"
+ },
+ {
+  "city": "Sterling",
+  "state": "VA"
+ },
+ {
+  "city": "Stockton",
+  "state": "CA"
+ },
+ {
+  "city": "Suffolk",
+  "state": "VA"
+ },
+ {
+  "city": "Syracuse",
+  "state": "NY"
+ },
+ {
+  "city": "Tacoma",
+  "state": "WA"
+ },
+ {
+  "city": "Tallahassee",
+  "state": "FL"
+ },
+ {
+  "city": "Tampa",
+  "state": "FL"
+ },
+ {
+  "city": "Tempe",
+  "state": "AZ"
+ },
+ {
+  "city": "Terre Haute",
+  "state": "IN"
+ },
+ {
+  "city": "Texarkana",
+  "state": "TX"
+ },
+ {
+  "city": "Toledo",
+  "state": "OH"
+ },
+ {
+  "city": "Topeka",
+  "state": "KS"
+ },
+ {
+  "city": "Trenton",
+  "state": "NJ"
+ },
+ {
+  "city": "Tucson",
+  "state": "AZ"
+ },
+ {
+  "city": "Tulsa",
+  "state": "OK"
+ },
+ {
+  "city": "Tuscaloosa",
+  "state": "AL"
+ },
+ {
+  "city": "Tyler",
+  "state": "TX"
+ },
+ {
+  "city": "Utica",
+  "state": "NY"
+ },
+ {
+  "city": "Valdosta",
+  "state": "GA"
+ },
+ {
+  "city": "Vancouver",
+  "state": "WA"
+ },
+ {
+  "city": "Virginia Beach",
+  "state": "VA"
+ },
+ {
+  "city": "Visalia",
+  "state": "CA"
+ },
+ {
+  "city": "Waco",
+  "state": "TX"
+ },
+ {
+  "city": "Washington",
+  "state": "DC"
+ },
+ {
+  "city": "Waterbury",
+  "state": "CT"
+ },
+ {
+  "city": "Waterloo",
+  "state": "IA"
+ },
+ {
+  "city": "West Palm Beach",
+  "state": "FL"
+ },
+ {
+  "city": "West Valley City",
+  "state": "UT"
+ },
+ {
+  "city": "Wheeling",
+  "state": "WV"
+ },
+ {
+  "city": "Wichita",
+  "state": "KS"
+ },
+ {
+  "city": "Wichita Falls",
+  "state": "TX"
+ },
+ {
+  "city": "Wilmington",
+  "state": "DE"
+ },
+ {
+  "city": "Wilmington",
+  "state": "NC"
+ },
+ {
+  "city": "Winston-Salem",
+  "state": "NC"
+ },
+ {
+  "city": "Worcester",
+  "state": "MA"
+ },
+ {
+  "city": "Yakima",
+  "state": "WA"
+ },
+ {
+  "city": "Yonkers",
+  "state": "NY"
+ },
+ {
+  "city": "York",
+  "state": "PA"
+ },
+ {
+  "city": "Youngstown",
+  "state": "OH"
+ },
+ {
+  "city": "Yuma",
+  "state": "AZ"
+ }
+]
