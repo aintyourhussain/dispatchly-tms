@@ -15,6 +15,8 @@ Email confirmation and password recovery use the existing Supabase configuration
 
 Run `npm run build --prefix frontend`. FastAPI serves `frontend/dist/index.html` at the root and at known workspace paths such as `/loads`. Hashed assets are served under `/web-assets/`. The Dockerfile builds the frontend using the lockfile and copies the compiled output into the Python image. Continue to use the existing HTTPS, release and email configuration in [Production launch](PRODUCTION_LAUNCH.md).
 
+For a separate Vercel frontend project, set its root directory to `frontend`. `frontend/vercel.json` sends `/api` and `/static` requests to the deployed FastAPI service before the final `/index.html` rewrite handles React routes. The browser continues to call same-origin `/api/...` endpoints, preserving bearer and workspace headers, uploads, and downloads. Local Vite development continues to proxy these paths to `DISPATCHLY_DEV_BACKEND` (default `http://127.0.0.1:8000`).
+
 Use `/legacy/` for rollback during staging and acceptance testing. A missing React build returns a service-unavailable message with that backup location so an incomplete install is visible. No frontend route intercepts `/api/`, including the Android contract `/api/carrier/v1/`. Deploy the dashboard migration before promoting the React workspace. No private keys are required by the React build.
 
 ## Verification

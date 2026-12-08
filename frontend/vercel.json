@@ -1,0 +1,24 @@
+{
+  "rewrites": [
+    {
+      "source": "/api",
+      "destination": "https://dispatchly-tms-3dhb.vercel.app/api"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://dispatchly-tms-3dhb.vercel.app/api/:path*"
+    },
+    {
+      "source": "/static",
+      "destination": "https://dispatchly-tms-3dhb.vercel.app/static"
+    },
+    {
+      "source": "/static/:path*",
+      "destination": "https://dispatchly-tms-3dhb.vercel.app/static/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
