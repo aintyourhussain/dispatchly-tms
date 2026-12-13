@@ -3,7 +3,7 @@ import { ApiError } from './api'
 import { EmptyState, StatusBadge } from './ArcticUI'
 import { dateLabel, Dialog, dispatcher, display, editor, Form, Select, useMutation, useRecords, value } from './ops-core'
 import type { Fleet, Load, LoadStatus, RequestData, Scope } from './ops-core'
-import { maxDocumentBytes } from './ops-load-editor'
+import { maxDocumentBytes } from './ops-core'
 
 export function allowedTargets(status: LoadStatus, role: string): LoadStatus[] {
   if (!dispatcher(role)) return []

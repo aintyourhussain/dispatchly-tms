@@ -7,6 +7,7 @@ export type Membership = {
 }
 export type Session = {
   token: string; userId: string; email: string; agencies: Agency[]; platform: boolean; memberships: Membership[]
+  fullName?: string; avatarUrl?: string
 }
 export type Scope = { token: string; agency: string; role: Role; userId: string }
 
@@ -18,9 +19,41 @@ export class ApiError extends Error {
 }
 
 function errorMessage(status: number, detail: unknown) {
+  if (status === 429 && detail && typeof detail === 'object' && 'code' in detail) {
+    if (detail.code === 'ai_provider_quota_exhausted') {
+      return 'The AI provider has reached its daily extraction quota. Try after the quota resets or enter the load manually.'
+    }
+    if (detail.code === 'ai_extraction_duplicate') {
+      return 'This document is already being processed in your workspace. Try again when the first extraction finishes.'
+    }
+    const reason = detail.code === 'ai_provider_rate_limit' ? 'The AI provider is temporarily limiting extraction.'
+      : detail.code === 'ai_upload_rate_limit' ? 'You’ve reached the rate confirmation upload limit.'
+        : detail.code === 'ai_extraction_busy' ? 'The rate confirmation service is busy.' : ''
+    if (reason) {
+      const seconds = 'retry_after' in detail ? detail.retry_after : undefined
+      if (typeof seconds === 'number' && Number.isSafeInteger(seconds) && seconds > 0) {
+        const unit = seconds < 60 ? 'second' : 'minute'
+        const count = seconds < 60 ? seconds : Math.ceil(seconds / 60)
+        return `${reason} Try again in ${count} ${unit}${count === 1 ? '' : 's'}.`
+      }
+      return `${reason} Try again shortly.`
+    }
+  }
   if (status === 503 && detail && typeof detail === 'object' &&
       'code' in detail && detail.code === 'carrier_app_access_setup_incomplete') {
     return 'Mobile App Access setup is incomplete. Contact your administrator.'
+  }
+  if (status === 503 && detail && typeof detail === 'object' &&
+      'code' in detail && detail.code === 'multi_stop_setup_incomplete') {
+    return 'Multi-stop routes are not configured yet. Ask your administrator to apply the multi-stop database migration.'
+  }
+  if (status === 503 && detail && typeof detail === 'object' && 'code' in detail &&
+      detail.code === 'supabase_schema_unavailable') {
+    return 'The workspace database needs a setup update. Contact your platform administrator.'
+  }
+  if (status === 503 && detail && typeof detail === 'object' && 'code' in detail &&
+      detail.code === 'shipment_records_unavailable') {
+    return 'The shipment database is temporarily unavailable. Try again shortly.'
   }
   const messages: Record<number, string> = {
     401: 'Your session has expired. Sign in again.',
@@ -39,7 +72,7 @@ function errorMessage(status: number, detail: unknown) {
 
 type Options = {
   token?: string; agency?: string; signal?: AbortSignal; method?: string; body?: unknown
-  headers?: HeadersInit; responseType?: 'blob'; notifyExpired?: boolean
+  headers?: HeadersInit; responseType?: 'blob'; notifyExpired?: boolean; timeoutMs?: number
 }
 
 const expiryListeners = new Set<(token: string) => void>()
@@ -65,10 +98,13 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
     }
   }
   let response: Response
+  const timeout = options.timeoutMs ? AbortSignal.timeout(options.timeoutMs) : undefined
+  const signal = timeout && options.signal ? AbortSignal.any([timeout, options.signal]) : timeout || options.signal
   try {
-    response = await fetch(path, { method: options.method || 'GET', headers, body, signal: options.signal, cache: 'no-store', redirect: 'error' })
+    response = await fetch(path, { method: options.method || 'GET', headers, body, signal, cache: 'no-store', redirect: 'error' })
   } catch (error) {
     if (options.signal?.aborted) throw error
+    if (timeout?.aborted) throw new ApiError(504, null, 'The server took too long to respond. Try again.')
     throw new ApiError(0, null, 'We couldn’t connect. Check your connection and try again.')
   }
   if (!response.ok) {
@@ -81,7 +117,16 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   }
   if (options.responseType === 'blob') return await response.blob() as T
   if (response.status === 204) return undefined as T
-  return response.json() as Promise<T>
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    throw new ApiError(502, null, 'The server returned an unexpected response. Try again shortly.')
+  }
+  try {
+    return await response.json() as T
+  } catch (error) {
+    if (options.signal?.aborted) throw error
+    if (timeout?.aborted) throw new ApiError(504, null, 'The server took too long to respond. Try again.')
+    throw new ApiError(502, null, 'The server returned an unexpected response. Try again shortly.')
+  }
 }
 
 export const formatDate = (value: string | null | undefined) => {

@@ -33,7 +33,7 @@ class Change(Strict):
 
 @router.get('/context')
 async def context(request: Request):
-    return await rpc(request,'dispatchly_platform_context',{})
+    return await rpc(request,'dispatchly_platform_context',{},include_identity=True)
 
 @router.get('/agencies')
 async def agencies(request: Request, after: UUID | None = None):

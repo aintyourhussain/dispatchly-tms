@@ -6,6 +6,7 @@ import re
 from uuid import UUID
 
 import httpx
+from supabase_http import supabase_client
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -43,7 +44,7 @@ async def mobile_rpc(headers: dict, name: str, payload: dict):
     """Forward the caller JWT. SQL checks the agency/carrier relationship again."""
     url, _ = auth_client.supabase_settings()
     try:
-        async with httpx.AsyncClient(timeout=15, follow_redirects=False) as client:
+        async with supabase_client(15) as client:
             result = await client.post(
                 f"{url}/rest/v1/rpc/{name}", headers=headers, json=payload
             )
@@ -79,13 +80,18 @@ async def mobile_rpc(headers: dict, name: str, payload: dict):
     return data
 
 
-async def workspace(request: Request) -> tuple[str, str, dict]:
-    headers = await carrier_headers(request)
+def workspace_ids(request: Request) -> tuple[str, str]:
     try:
         agency_id = str(UUID(request.headers.get("x-agency-id", "")))
         carrier_id = str(UUID(request.headers.get("x-carrier-id", "")))
     except ValueError:
         raise HTTPException(400, "Select a workspace using X-Agency-Id and X-Carrier-Id") from None
+    return agency_id, carrier_id
+
+
+async def workspace(request: Request) -> tuple[str, str, dict]:
+    headers = await carrier_headers(request)
+    agency_id, carrier_id = workspace_ids(request)
     allowed = await mobile_rpc(headers, "dispatchly_carrier_app_workspace", {
         "p_agency": agency_id, "p_carrier": carrier_id,
     })

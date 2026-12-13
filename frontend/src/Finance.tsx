@@ -1,9 +1,11 @@
+import { lazy } from 'react'
 import type {Session} from './api'
-import FinanceBilling from './FinanceBilling'
-import FinanceReports from './FinanceReports'
-import {FinanceSettings, FinanceTeam} from './FinanceSettings'
 import type {FinanceScope} from './FinanceUI'
-import './finance.css'
+
+const FinanceBilling = lazy(() => import('./FinanceBilling'))
+const FinanceReports = lazy(() => import('./FinanceReports'))
+const FinanceSettings = lazy(() => import('./FinanceSettings').then(module => ({ default: module.FinanceSettings })))
+const FinanceTeam = lazy(() => import('./FinanceSettings').then(module => ({ default: module.FinanceTeam })))
 
 const financeRoles = new Set(['owner', 'manager', 'accountant'])
 

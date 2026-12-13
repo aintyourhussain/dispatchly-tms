@@ -1,13 +1,13 @@
 import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Plus } from 'lucide-react'
-import { PageHeader, StatusBadge, SuccessToast } from './ArcticUI'
+import { Metric, PageHeader, StatusBadge, SuccessToast } from './ArcticUI'
 import { amountPattern, carrierName, dateLabel, decimalCents, Dialog, display, editor, Form, Input, money, Select, Table, useMutation, useOpsRequest, useRecords, value } from './ops-core'
 import type { Broker, Carrier, Fleet, RequestData, Scope } from './ops-core'
 
 export type DirectoryPage = 'carriers' | 'brokers' | 'trucks' | 'drivers'
 type Item = Carrier | Broker | Fleet
-const names = { carriers: 'Carriers', brokers: 'Brokers', trucks: 'Fleet Management', drivers: 'Drivers' }
+const names = { carriers: 'Fleet & carriers', brokers: 'Brokers', trucks: 'Fleet Management', drivers: 'Drivers' }
 const singular = { carriers: 'carrier', brokers: 'broker', trucks: 'truck', drivers: 'driver' }
 type Active = { kind: 'edit' | 'add'; item?: Item } | { kind: 'delete' | 'access' | 'details'; item: Carrier }
 
@@ -147,10 +147,14 @@ export function Directory({ page, scope }: { page: DirectoryPage; scope: Scope }
   const [params] = useSearchParams()
   const request = useOpsRequest(scope)
   const records = useRecords(useCallback(async signal => {
-    const rows = await request<Item[]>('/' + page, { signal })
-    const carriers = page === 'trucks' || page === 'drivers' ? await request<Carrier[]>('/carriers', { signal }) : []
+    const [rows, carriers] = await Promise.all([
+      request<Item[]>('/' + page, { signal }),
+      page === 'trucks' || page === 'drivers' ? request<Carrier[]>('/carriers', { signal }) : Promise.resolve([]),
+    ])
     return { rows, carriers }
   }, [page, request]))
+  const fleetTotals = useRecords(useCallback(signal => page === 'carriers'
+    ? request<{active_trucks: number; active_carriers: number}>('/dashboard', {signal}) : Promise.resolve(undefined), [page, request]))
   const [search, setSearch] = useState(params.get('search') || '')
   const [filter, setFilter] = useState('')
   const [carrierFilter, setCarrierFilter] = useState(params.get('carrier') || '')
@@ -174,12 +178,22 @@ export function Directory({ page, scope }: { page: DirectoryPage; scope: Scope }
     <PageHeader title={names[page]} description={{
       carriers:'Manage your carrier relationships, pricing, and mobile access.', brokers:'Keep broker contact and authority details up to date.',
       trucks:'Register equipment and manage truck availability.', drivers:'Manage driver information and availability.',
-    }[page]} actions={canEdit && <button type="button" className="button primary" onClick={() => setActive({kind:'add'})}
-      disabled={!records.data || blocked}><Plus size={16} aria-hidden="true" />Add {singular[page]}</button>} />
+    }[page]} actions={<>
+      {page === 'carriers' && <><Link className="button" to="/trucks">Trucks</Link><Link className="button" to="/drivers">Drivers</Link></>}
+      {canEdit && <button type="button" className="button primary" onClick={() => setActive({kind:'add'})}
+        disabled={!records.data || blocked}><Plus size={16} aria-hidden="true" />Add {singular[page]}</button>}
+    </>} />
     {notice && <SuccessToast onDismiss={() => setNotice('')}>{notice}</SuccessToast>}
     {records.loading && !records.data && <div className="skeleton-stack" role="status" aria-label={'Loading ' + names[page].toLowerCase()}><span /><span /></div>}
     {records.error && <p role="alert" className="feedback error">{records.error} <button className="button" onClick={records.reload}>Try again</button></p>}
     {records.data && <>
+      {page === 'carriers' && <div className="metric-grid directory-metrics">
+        <div className="card"><Metric label="Active carriers" value={fleetTotals.data?.active_carriers ?? '—'} /></div>
+        <Link className="card metric" to="/trucks"><Metric label="Active trucks" value={fleetTotals.data?.active_trucks ?? '—'} /></Link>
+        <div className="card"><Metric label="Insurance documents due" value="—" detail="Expiration tracking unavailable" /></div>
+        <div className="card"><Metric label="Equipment utilization" value="—" detail="Equipment activity unavailable" /></div>
+      </div>}
+      {fleetTotals.error && <p className="feedback" role="status">Fleet totals unavailable. <button className="button" onClick={fleetTotals.reload}>Retry totals</button></p>}
       {blocked && canEdit && <p className="muted">Add an active carrier before registering a {singular[page]}.</p>}
       <div className="ops-filters"><label className="ops-search">Search {names[page].toLowerCase()}<input type="search" value={search} onChange={e => setSearch(e.target.value)} /></label>
         {page !== 'brokers' && <label>Status<select value={filter} onChange={e => setFilter(e.target.value)}>
@@ -190,7 +204,7 @@ export function Directory({ page, scope }: { page: DirectoryPage; scope: Scope }
         </select></label>}
       </div>
       <p className="ops-result-count" role="status">{rows.length} of {records.data.rows.length} records in the current list</p>
-      {page === 'carriers' ? <Table key={search + filter} rows={rows as Carrier[]} rowId={c => c.carrier_id} empty="No carriers found." columns={[
+      {page === 'carriers' ? <Table title="Carrier directory" key={JSON.stringify([search, filter])} rows={rows as Carrier[]} rowId={c => c.carrier_id} empty="No carriers found." columns={[
         {label:'Carrier',render:c => <button type="button" className="ops-link" onClick={() => setActive({kind:'details',item:c})}>{carrierName(c)}</button>,sort:carrierName}, {label:'USDOT',render:c => c.carrier?.usdot || '—'},
         {label:'MC',render:c => c.carrier?.mc || '—'},
         {label:'Pricing',render:c => c.fee_type === 'percentage' ? c.fee_bps / 100 + '%' : money(c.weekly_fee_cents) + ' / week'},

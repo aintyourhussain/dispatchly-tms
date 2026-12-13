@@ -1,6 +1,10 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { CheckCircle2, Inbox, X, type LucideIcon } from 'lucide-react'
 
+export function BrandMark() {
+  return <span className="brand-mark" aria-hidden="true">D</span>
+}
+
 export function PageHeader({ title, description, actions }: {
   title: string; description?: ReactNode; actions?: ReactNode
 }) {
@@ -23,10 +27,13 @@ export function StatusBadge({ status, children }: { status: string; children: Re
   return <span className="status-badge" data-tone={statusTones[status] ?? 'neutral'}>{children}</span>
 }
 
-export function Metric({ label, value, icon: Icon }: { label: string; value: ReactNode; icon: LucideIcon }) {
+export function Metric({ label, value, icon: Icon, detail }: {
+  label: string; value: ReactNode; icon?: LucideIcon; detail?: ReactNode
+}) {
   return <div className="metric-body">
-    <div className="metric-label"><span>{label}</span><Icon size={17} aria-hidden="true" /></div>
+    <div className="metric-label"><span>{label}</span>{Icon && <Icon size={17} aria-hidden="true" />}</div>
     <strong>{value}</strong>
+    {detail && <small className="metric-detail">{detail}</small>}
   </div>
 }
 

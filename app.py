@@ -14,6 +14,7 @@ from typing import Literal
 
 import cloud_load_write
 import httpx
+from supabase_http import ApiTiming, lifespan, supabase_client
 from fastapi import (
     FastAPI, HTTPException, File, UploadFile, Query, Request
 )
@@ -21,11 +22,6 @@ from fastapi.responses import FileResponse, Response, JSONResponse, RedirectResp
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from city_autocomplete import suggest_cities
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image, KeepTogether
 from auth_client import (
     authenticated_context,
     authorized_agency,
@@ -51,6 +47,7 @@ import cloud_rate_confirmation
 import cloud_carrier_app_auth
 import cloud_carrier_app_pod
 import cloud_carrier_app_read
+import cloud_navigation
 
 from config import (
     ROOT,
@@ -67,7 +64,7 @@ from pod_attestation import signing_key
 AGENCY_ID = 1
 
 NOW = lambda: datetime.now(timezone.utc).isoformat(timespec='seconds')
-app = FastAPI(title='Dispatchly TMS API', version='0.1.0')
+app = FastAPI(title='Dispatchly TMS API', version='0.1.0', lifespan=lifespan)
 app.mount('/static', StaticFiles(directory=ROOT / 'static'), name='static')
 # Task 6C — Secure Supabase read-only API
 app.include_router(cloud_router)
@@ -91,6 +88,7 @@ app.include_router(cloud_carrier_app_auth.router)
 app.include_router(cloud_carrier_app_auth.staff_router)
 app.include_router(cloud_carrier_app_read.router)
 app.include_router(cloud_carrier_app_pod.router)
+app.include_router(cloud_navigation.router)
 def production_mode() -> bool:
     return os.environ.get("DISPATCHLY_ENV", "development").strip().lower() == "production"
 
@@ -166,6 +164,9 @@ async def cloud_response_headers(request: Request, call_next):
             response.headers["Cache-Control"] = "private, no-store"
     return response
 
+
+
+app.add_middleware(ApiTiming)
 
 
 def missing(entity):
@@ -379,7 +380,7 @@ def index():
 
 REACT_BUILD = ROOT / "frontend" / "dist"
 REACT_PAGES = {
-    "dashboard", "loads", "carriers", "brokers", "trucks", "drivers",
+    "dashboard", "dispatch", "tracking", "loads", "carriers", "brokers", "trucks", "drivers",
     "pod", "billing", "reports", "settings", "team", "platform", "help",
 }
 
@@ -453,7 +454,7 @@ async def readiness():
     try:
         url, key = supabase_settings()
         signing_key()
-        async with httpx.AsyncClient(timeout=3, follow_redirects=False) as client:
+        async with supabase_client(3) as client:
             response = await client.get(f"{url}/auth/v1/health", headers={"apikey": key})
         response.raise_for_status()
         if not isinstance(response.json(), dict):
@@ -832,6 +833,11 @@ def pretty(d):
 
 
 def create_invoice_pdf(inv):
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image
+
     output=io.BytesIO()
     doc=SimpleDocTemplate(output,pagesize=(595.28,841.89),rightMargin=24,leftMargin=24,topMargin=22,bottomMargin=28,
         title=f"Dispatchly — {inv['invoice_number']}")

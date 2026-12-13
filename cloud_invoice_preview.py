@@ -8,6 +8,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from uuid import UUID
 
 import httpx
+from supabase_http import supabase_client
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 
@@ -156,7 +157,7 @@ async def preview_cloud_invoice(request: Request, carrier_id: UUID,
     }
 
     try:
-        async with httpx.AsyncClient(timeout=20, follow_redirects=False) as client:
+        async with supabase_client(20) as client:
             result = await client.post(
                 f"{url.rstrip('/')}/rest/v1/rpc/{RPC_NAME}",
                 headers={

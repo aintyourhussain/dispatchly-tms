@@ -63,10 +63,9 @@ def provider(request):
     assert bearer == "Bearer mock-carrier"
     name = request.url.path.split("/")[-1]
     body = json.loads(request.content)
-    if name == "dispatchly_carrier_app_workspace":
-        expected = {"p_agency": AGENCY, "p_carrier": CARRIER}
-        return httpx.Response(200, json=body == expected and state["active"])
-    assert body["p_agency_id"] == AGENCY and body["p_carrier_id"] == CARRIER
+    assert name != "dispatchly_carrier_app_workspace"
+    if not state["active"] or body["p_agency_id"] != AGENCY or body["p_carrier_id"] != CARRIER:
+        return httpx.Response(403, json={"code": "42501"})
     if name == "dispatchly_carrier_app_dashboard":
         return httpx.Response(200, json=TOTALS)
     operation = name.removeprefix("dispatchly_carrier_app_")
@@ -79,7 +78,9 @@ def provider(request):
         if collection == "loads":
             assert body["p_status"] == "delivered" and body["p_truck_id"] == OTHER
             assert body["p_offset"] == 2 and body["p_limit"] == 1
-            record.update(load_number="M-100", status="delivered")
+            record.update(load_number="M-100", status="delivered", stops=[{
+                "sequence_no":1,"stop_type":"pickup","location":"Dallas, TX","status":"completed",
+            }])
         elif collection == "fleet":
             record.update(unit_number="T-100", availability="assigned", current_assignment={"load_id": LOAD})
         elif collection == "drivers":
@@ -92,7 +93,8 @@ def provider(request):
     if operation == "load":
         if body["p_load_id"] != LOAD:
             return httpx.Response(400, json={"code": "P0002"})
-        return httpx.Response(200, json={**SCOPE, "id": LOAD, "load_number": "M-100", "pod_status": "uploaded"})
+        return httpx.Response(200, json={**SCOPE, "id": LOAD, "load_number": "M-100", "pod_status": "uploaded",
+            "stops":[{"sequence_no":1,"stop_type":"pickup","location":"Dallas, TX","status":"completed"}]})
     if operation in ("invoice", "payments"):
         iid = body["p_invoice_id"]
         if iid not in (INVOICE, VOID, PAID):
@@ -137,12 +139,14 @@ with patch.dict(os.environ, {
     path = f"{ROOT}/loads?offset=2&limit=1&status=delivered&truck_id={OTHER}"
     records = client.get(path, headers=HEADERS)
     assert records.status_code == 200 and records.json()["next_offset"] == 3
+    assert records.json()["items"][0]["stops"][0]["location"] == "Dallas, TX"
     assert "no-store" in records.headers["cache-control"]
     state["wrong_record"] = True
     assert client.get(path, headers=HEADERS).status_code == 503
     state["wrong_record"] = False
     assert client.get(ROOT + "/loads?limit=101", headers=HEADERS).status_code == 422
-    assert client.get(f"{ROOT}/loads/{LOAD}", headers=HEADERS).json()["pod_status"] == "uploaded"
+    load_details = client.get(f"{ROOT}/loads/{LOAD}", headers=HEADERS).json()
+    assert load_details["pod_status"] == "uploaded" and load_details["stops"][0]["sequence_no"] == 1
     assert client.get(f"{ROOT}/loads/{OTHER}", headers=HEADERS).status_code == 404
     assert client.get(ROOT + "/fleet", headers=HEADERS).json()["items"][0]["current_assignment"]["load_id"] == LOAD
     assert client.get(ROOT + "/drivers", headers=HEADERS).json()["items"][0]["availability"] == "available"

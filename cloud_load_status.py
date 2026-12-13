@@ -14,6 +14,7 @@ from typing import Literal
 from uuid import UUID
 
 import httpx
+from supabase_http import supabase_client
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
@@ -170,10 +171,7 @@ async def call_transition_rpc(
     )
 
     try:
-        async with httpx.AsyncClient(
-            timeout=15,
-            follow_redirects=False,
-        ) as client:
+        async with supabase_client(15) as client:
             response = await client.post(
                 endpoint,
                 headers=get_session_headers(request),
@@ -217,10 +215,7 @@ async def get_status_events(
     url, _ = auth_client.supabase_settings()
 
     try:
-        async with httpx.AsyncClient(
-            timeout=15,
-            follow_redirects=False,
-        ) as client:
+        async with supabase_client(15) as client:
             response = await client.get(
                 f"{url.rstrip('/')}/rest/v1/load_events",
                 headers=get_session_headers(request),

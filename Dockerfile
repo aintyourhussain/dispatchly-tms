@@ -9,7 +9,7 @@ FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     DISPATCHLY_ENV=production DISPATCHLY_AUTH_MODE=supabase \
-    UVICORN_HOST=0.0.0.0 UVICORN_PORT=8000
+    UVICORN_HOST=0.0.0.0
 
 WORKDIR /app
 COPY requirements.txt .
@@ -22,4 +22,4 @@ COPY --from=web /build/dist ./frontend/dist/
 
 USER 10001:10001
 EXPOSE 8000
-CMD ["python", "-m", "uvicorn", "app:app"]
+CMD ["sh", "-c", "exec python -m uvicorn app:app --port \"${PORT:-${UVICORN_PORT:-8000}}\""]

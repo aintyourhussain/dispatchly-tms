@@ -1,31 +1,38 @@
-import { Component, useEffect, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { Building2, ChartNoAxesCombined, ChevronDown, ChevronRight, CircleHelp, ClipboardList, FileCheck2, LayoutDashboard,
-  LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Truck, UserRound, Users, Receipt, BriefcaseBusiness } from 'lucide-react'
-import { api, type Agency, type Role, type Scope, type Session } from './api'
+import { Bell, Building2, ChartNoAxesCombined, ChevronDown, CircleHelp, ClipboardList, FileCheck2, LayoutDashboard,
+  Columns3, MapPin, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, ShieldCheck, Truck, UserRound, Users, Receipt, BriefcaseBusiness } from 'lucide-react'
+import { api, ApiError, type Agency, type Role, type Scope, type Session } from './api'
 import { AuthScreen, useAuth } from './Auth'
-import Dashboard from './Dashboard'
-import Operations from './Operations'
-import Finance from './Finance'
-import Platform from './Platform'
-import { PageHeader } from './ArcticUI'
+import { BrandMark, PageHeader } from './ArcticUI'
+import { SidebarAccount } from './SidebarAccount'
+
+const Dashboard = lazy(() => import('./Dashboard'))
+const Operations = lazy(() => import('./Operations'))
+const Directory = lazy(() => import('./ops-directories').then(module => ({ default: module.Directory })))
+const Platform = lazy(() => import('./Platform'))
+const Tracking = lazy(() => import('./Tracking'))
+const Finance = lazy(() => import('./Finance'))
 
 export const operationsRoles: readonly Role[] = ['owner', 'manager', 'dispatcher', 'accountant']
 export const financeRoles: readonly Role[] = ['owner', 'manager', 'accountant']
 const groups = [
-  { name: 'Workspace', items: [{ path: 'dashboard', name: 'Dashboard', Icon: LayoutDashboard }] },
+  { name: 'Workspace', items: [{ path: 'dashboard', name: 'Command center', Icon: LayoutDashboard }] },
   { name: 'Operations', roles: operationsRoles, items: [
-    { path: 'loads', name: 'Loads', Icon: ClipboardList }, { path: 'carriers', name: 'Carriers', Icon: Building2 },
-    { path: 'brokers', name: 'Brokers', Icon: BriefcaseBusiness }, { path: 'trucks', name: 'Fleet Management', Icon: Truck },
-    { path: 'drivers', name: 'Drivers', Icon: UserRound }, { path: 'pod', name: 'POD Management', Icon: FileCheck2 },
+    { path: 'dispatch', name: 'Dispatch board', Icon: Columns3 },
+    { path: 'loads', name: 'Shipments', Icon: ClipboardList }, { path: 'carriers', name: 'Fleet & carriers', Icon: Building2 },
+    { path: 'tracking', name: 'Live map', Icon: MapPin }, { path: 'pod', name: 'Documents', Icon: FileCheck2 },
   ] },
   { name: 'Finance', roles: financeRoles, items: [
-    { path: 'billing', name: 'Billing & Invoices', Icon: Receipt }, { path: 'reports', name: 'Reports & Analytics', Icon: ChartNoAxesCombined },
+    { path: 'billing', name: 'Settlements', Icon: Receipt }, { path: 'reports', name: 'Reports', Icon: ChartNoAxesCombined },
   ] },
-  { name: 'Administration', items: [
-    { path: 'team', name: 'Team Management', Icon: Users, teamAdmin: true }, { path: 'settings', name: 'Settings', Icon: Settings },
+  { name: 'Administration', items: [{ path: 'settings', name: 'Settings', Icon: Settings }] },
+  { name: 'Directories', roles: operationsRoles, items: [
+    { path: 'brokers', name: 'Brokers', Icon: BriefcaseBusiness }, { path: 'trucks', name: 'Fleet Management', Icon: Truck },
+    { path: 'drivers', name: 'Drivers', Icon: UserRound },
   ] },
-  { name: 'Support', items: [{ path: 'help', name: 'Help & Support', Icon: CircleHelp }] },
+  { name: 'Account', items: [{ path: 'team', name: 'Team Management', Icon: Users, teamAdmin: true },
+    { path: 'help', name: 'Help & Support', Icon: CircleHelp }] },
 ]
 
 export class PageBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -53,38 +60,51 @@ function Help({ role }: { role: Role }) {
 }
 
 function Workspace({ session }: { session: Session }) {
-  const { signOut, refresh } = useAuth()
+  const { refresh } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [selected, select] = useState('')
   const [collapsed, setCollapsed] = useState(false)
   const [mobile, setMobile] = useState(false)
+  const [search, setSearch] = useState('')
   const [revision, retry] = useState(0)
   const agency = session.agencies.find(item => item.id === selected) || session.agencies[0]
-  const key = JSON.stringify([session.userId, agency?.id, session.token, revision])
+  const agencyId = agency?.id
+  const key = JSON.stringify([agencyId, agency?.role, session.token, revision])
   const [access, setAccess] = useState<{ key: string; agency?: Agency; error?: string }>()
-  const verified = access?.key === key ? access : undefined
+  const verified = access?.key === key ? access : !selected && revision === 0 ? { agency, error: undefined } : undefined
 
   useEffect(() => {
-    if (!agency) return
+    if (!agencyId) return
     const controller = new AbortController()
-    let latest = 0
+    let checking = false
     const check = () => {
-      const attempt = ++latest
-      api<{ agency: Agency }>('/api/auth/agency-check', { token: session.token, agency: agency.id, signal: controller.signal })
+      if (checking) return
+      checking = true
+      api<{ agency: Agency }>('/api/auth/agency-check', {
+        token: session.token, agency: agencyId, signal: controller.signal, timeoutMs: 15_000,
+      })
         .then(result => {
-          if (result.agency.id !== agency.id) throw new Error('Your selected agency could not be confirmed.')
-          if (!controller.signal.aborted && attempt === latest) setAccess({ key, agency: result.agency })
+          if (result.agency?.id !== agencyId || !['owner','manager','dispatcher','accountant','viewer'].includes(result.agency.role)) {
+            throw new Error('Your selected agency could not be confirmed.')
+          }
+          if (!controller.signal.aborted) setAccess(previous =>
+            previous?.key === key && previous.agency?.role === result.agency.role &&
+            previous.agency.name === result.agency.name ? previous : { key, agency: result.agency })
         })
         .catch((error: Error) => {
-          if (!controller.signal.aborted && attempt === latest) setAccess({ key, error: error.message })
+          if (controller.signal.aborted) return
+          setAccess({ key, error: error instanceof ApiError && error.status === 403
+            ? 'Workspace access is unavailable. Check your agency approval and subscription status.' : error.message })
+          if (error instanceof ApiError && error.status === 403) void refresh().catch(() => undefined)
         })
+        .finally(() => { checking = false })
     }
-    check()
+    if (selected || revision) check()
     const interval = window.setInterval(check, 45_000)
     window.addEventListener('focus', check)
     return () => { controller.abort(); window.clearInterval(interval); window.removeEventListener('focus', check) }
-  }, [agency, key, session.token])
+  }, [agencyId, key, refresh, revision, selected, session.token])
 
   const role = verified?.agency?.role
   const visible = groups.filter(group => !group.roles || (role && group.roles.includes(role))).map(group => ({
@@ -94,7 +114,8 @@ function Workspace({ session }: { session: Session }) {
   const selectedPage = visible.flatMap(group => group.items).find(item => item.path === page)
   useEffect(() => { document.title = `${selectedPage?.name || 'Workspace'} | Dispatchly TMS` }, [selectedPage?.name])
   const scope: Scope | undefined = agency && role ? { token: session.token, agency: agency.id, userId: session.userId, role } : undefined
-  const hasOwnHeading = ['dashboard','loads','carriers','brokers','trucks','drivers','pod'].includes(page)
+  const hasOwnHeading = ['dashboard','dispatch','tracking','loads','carriers','brokers','trucks','drivers','pod'].includes(page)
+  const canOperate = role && operationsRoles.includes(role)
 
   if (!agency) return <Navigate to={session.platform ? '/platform' : '/'} replace />
   const agencyOptions = session.agencies.map(item => <option key={item.id} value={item.id}>{item.name}</option>)
@@ -107,34 +128,38 @@ function Workspace({ session }: { session: Session }) {
     <a href="#main" className="skip-link">Skip to content</a>
     <aside id="workspace-nav" className="sidebar">
       <div className="sidebar-brand"><Link to="/dashboard" className="brand" onClick={() => setMobile(false)}>
-        <img src="/static/assets/original-truck-mark.png" alt="" /><span>Dispatchly TMS</span>
+        <BrandMark /><span className="brand-name">dispatchly</span>
       </Link>
       <button className="button icon sidebar-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         onClick={() => setCollapsed(!collapsed)}>{collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}</button></div>
-      <div className="sidebar-context"><small>Agency workspace</small>
-        <label className="sr-only" htmlFor="agency-select">Select agency</label>
-        <select id="agency-select" value={agency.id} onChange={event => switchAgency(event.target.value)}>{agencyOptions}</select>
-      </div>
-      <nav aria-label="Workspace">{visible.map(group => <section key={group.name}><h2>{group.name}</h2>
+      <nav aria-label="Workspace"><h2>Operations</h2>{visible.map(group => <section key={group.name}>
         {group.items.map(({ path, name, Icon }) => <NavLink key={path} to={`/${path}`} aria-label={name} title={name} onClick={() => setMobile(false)}>
           <Icon size={17} aria-hidden="true" /><span>{name}</span>
         </NavLink>)}</section>)}</nav>
-      <div className="sidebar-footer"><small>Signed in as</small><small>{session.email}</small></div>
+      <SidebarAccount />
     </aside>
     <div className="workspace">
       <header className="topbar">
         <button className="button icon mobile-toggle" aria-controls="workspace-nav" aria-expanded={mobile}
           aria-label="Workspace menu" onClick={() => setMobile(!mobile)}><Menu size={20} /></button>
-        <div className="breadcrumbs" aria-label="Current page"><span>Workspace</span><ChevronRight size={14} aria-hidden="true" />
-          <span className="crumb">{selectedPage?.name || 'Overview'}</span></div>
+        {canOperate && <form className="workspace-search" role="search" onSubmit={event => {
+          event.preventDefault()
+          const query = search.trim()
+          if (query) { navigate('/loads?' + new URLSearchParams({search: query})); setSearch(''); setMobile(false) }
+        }}>
+          <label className="sr-only" htmlFor="workspace-search">Search shipments</label>
+          <Search size={15} aria-hidden="true" />
+          <input id="workspace-search" type="search" placeholder="Search shipments" maxLength={120} value={search}
+            onChange={event => setSearch(event.target.value)} />
+        </form>}
         <div className="toolbar">
-          <select className="top-agency-select" aria-label="Switch agency" value={agency.id}
+          {canOperate && <Link to="/pod?status=needs_attention" className="button icon" aria-label="Document alerts" title="Document alerts"><Bell size={16} /></Link>}
+          <select className="top-agency-select" aria-label="Select agency" value={agency.id}
             onChange={event => switchAgency(event.target.value)}>{agencyOptions}</select>
-          <details className="account"><summary className="button"><UserRound size={16} /><span>My Account</span><ChevronDown size={14} /></summary>
+          <details className="account"><summary className="button" aria-label="My Account"><UserRound size={16} /><span>My Account</span><ChevronDown size={14} /></summary>
             <div className="account-menu card"><small>{session.email}</small>
               <Link to="/settings" onClick={event => { event.currentTarget.closest('details')!.open = false }}>Settings</Link>
               {session.platform && <Link to="/platform"><ShieldCheck size={15} />Platform Administration</Link>}
-              <button onClick={() => void signOut()} className="button"><LogOut size={15} />Sign out</button>
             </div></details>
         </div>
       </header>
@@ -143,12 +168,15 @@ function Workspace({ session }: { session: Session }) {
         {!verified ? <Skeleton /> : !scope ? <section role="alert" className="card error"><p>{verified.error || 'Agency access unavailable.'}</p>
           <button className="button" onClick={() => retry(revision + 1)}>Check access again</button></section>
           : !selectedPage ? <Navigate to="/dashboard" replace />
-          : <PageBoundary key={`${key}:${scope.role}:${page}`}>
+          : <PageBoundary key={`${agencyId}:${scope.role}:${page}`}><Suspense fallback={<Skeleton />}>
             {page === 'dashboard' ? <Dashboard scope={scope} agencyName={agency.name} />
+              : page === 'tracking' ? <Tracking scope={scope} />
               : page === 'help' ? <Help role={scope.role} />
               : ['billing','reports','settings','team'].includes(page) ? <Finance page={page as 'billing'|'reports'|'settings'|'team'} scope={scope} session={session} refresh={refresh} />
-              : <Operations page={page as 'loads'|'carriers'|'brokers'|'trucks'|'drivers'|'pod'} scope={scope} />}
-          </PageBoundary>}
+              : page === 'carriers' || page === 'brokers' || page === 'trucks' || page === 'drivers'
+                ? <Directory key={location.search} page={page} scope={scope} />
+                : <Operations page={page as 'dispatch'|'loads'|'pod'} scope={scope} />}
+          </Suspense></PageBoundary>}
       </main>
     </div>
   </div>
@@ -161,7 +189,7 @@ export function App() {
   const home = session.platform ? '/platform' : '/dashboard'
   return <Routes>
     <Route path="/" element={<Navigate to={home} replace />} />
-    <Route path="/platform" element={session.platform ? <PageBoundary key={session.userId}><Platform /></PageBoundary> : <Navigate to="/dashboard" replace />} />
+    <Route path="/platform" element={session.platform ? <PageBoundary key={session.userId}><Suspense fallback={<Skeleton />}><Platform /></Suspense></PageBoundary> : <Navigate to="/dashboard" replace />} />
     <Route path="/*" element={session.agencies.length ? <Workspace key={session.userId} session={session} /> : <Navigate to="/platform" replace />} />
   </Routes>
 }
