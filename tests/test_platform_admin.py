@@ -19,6 +19,7 @@ def handler(req):
     assert req.headers['authorization']=='Bearer mock-token' and req.headers['apikey']=='qa-public'
     if name=='dispatchly_platform_context':
         if state['mode']=='missing':return httpx.Response(404,json={'code':'PGRST202','message':'private upstream schema detail'})
+        if state['mode']=='db_missing':return httpx.Response(400,json={'code':'42703','message':'private upstream schema detail'})
         return httpx.Response(200,json={'platform_admin':state['admin'],'memberships':[]})
     if not state['admin']:return httpx.Response(403,json={'code':'42501','message':'private upstream'})
     if name=='dispatchly_platform_search_agencies':
@@ -36,11 +37,14 @@ def mock(*a,**kw):return real(*a,transport=httpx.MockTransport(handler),**kw)
 app=FastAPI();app.include_router(cloud_platform.router);p='/api/cloud/platform';h={'Authorization':'Bearer mock-token'};url=f'{p}/agencies/{A}/change';body={'action':'approve','reason':'QA approved','revision':0}
 with patch.dict(os.environ,{'DISPATCHLY_AUTH_MODE':'supabase'}),patch.object(auth_client,'_supabase_get',side_effect=get),patch.object(auth_client,'supabase_settings',return_value=('https://example.supabase.co','qa-public')),patch.object(httpx,'AsyncClient',side_effect=mock),TestClient(app) as c:
     assert c.get(p+'/context').status_code==401
-    assert c.get(p+'/context',headers=h).json()=={'platform_admin':False,'memberships':[]}
+    assert c.get(p+'/context',headers=h).json()=={'platform_admin':False,'memberships':[],'user_id':U,'email':None}
     state['mode']='missing';before=len(calls)
     missing=c.get(p+'/context',headers=h)
     assert missing.status_code==503 and missing.json()=={'detail':'Workspace setup incomplete. Contact the platform administrator.'}
     assert len(calls)==before+1 and 'private upstream' not in missing.text
+    state['mode']='db_missing'
+    database=c.get(p+'/context',headers=h)
+    assert database.status_code==503 and database.json()=={'detail':{'code':'workspace_database_unavailable'}}
     state['mode']='ok'
     for path in ['/agencies',f'/agencies/{A}/history','/plans']:
         r=c.get(p+path,headers=h);assert r.status_code==403 and 'private upstream' not in r.text

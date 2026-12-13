@@ -5,12 +5,15 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import logging
 import os
 import re
 from datetime import date
+from typing import Literal
 from uuid import UUID
 
 import httpx
+from supabase_http import supabase_client
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, model_validator
@@ -27,6 +30,27 @@ router = APIRouter(
 )
 
 WRITE_ROLES = {"owner", "manager"}
+logger = logging.getLogger(__name__)
+
+STOP_RPC_FALLBACKS = {
+    "dispatchly_create_load_with_stops": "dispatchly_create_load",
+    "dispatchly_update_load_with_stops": "dispatchly_update_load",
+    "dispatchly_create_imported_load_with_stops": "dispatchly_create_imported_load",
+    "dispatchly_import_load_with_confirmation_stops": "dispatchly_import_load_with_confirmation",
+}
+
+
+class StopDetails(BaseModel):
+    stop_type: Literal["pickup", "delivery"]
+    facility: str | None = Field(default=None, max_length=160)
+    location: str = Field(min_length=2, max_length=200)
+    address: str | None = Field(default=None, max_length=300)
+    scheduled_date: date | None = None
+    scheduled_time: str | None = Field(default=None, max_length=80)
+    instructions: str | None = Field(default=None, max_length=500)
+
+    class Config:
+        extra = "forbid"
 
 
 class LoadDetails(BaseModel):
@@ -37,6 +61,17 @@ class LoadDetails(BaseModel):
     pickup_date: date
     delivery_date: date
     gross_cents: int = Field(ge=0)
+    stops: list["StopDetails"] | None = Field(default=None, max_length=50)
+
+    @model_validator(mode="after")
+    def validate_stops(self):
+        if self.stops is not None and (
+            len(self.stops) < 2
+            or self.stops[0].stop_type != "pickup"
+            or self.stops[-1].stop_type != "delivery"
+        ):
+            raise ValueError("The first stop must be pickup and the last stop must be delivery")
+        return self
 
     class Config:
         extra = "forbid"
@@ -123,9 +158,13 @@ async def call_load_rpc(
 
     allowed = {
         "dispatchly_create_load",
+        "dispatchly_create_load_with_stops",
         "dispatchly_update_load",
+        "dispatchly_update_load_with_stops",
         "dispatchly_create_imported_load",
+        "dispatchly_create_imported_load_with_stops",
         "dispatchly_import_load_with_confirmation",
+        "dispatchly_import_load_with_confirmation_stops",
     }
 
     if function_name not in allowed:
@@ -143,10 +182,7 @@ async def call_load_rpc(
         raise HTTPException(401, "Valid session required")
 
     try:
-        async with httpx.AsyncClient(
-            timeout=15,
-            follow_redirects=False,
-        ) as client:
+        async with supabase_client(15) as client:
             response = await client.post(
                 f"{url.rstrip('/')}/rest/v1/rpc/{function_name}",
                 headers={
@@ -206,7 +242,12 @@ async def call_load_rpc(
             )
 
         if code in {"23505", "P0001"}:
-            if function_name in {"dispatchly_create_imported_load", "dispatchly_import_load_with_confirmation"}:
+            if function_name in {
+                "dispatchly_create_imported_load",
+                "dispatchly_create_imported_load_with_stops",
+                "dispatchly_import_load_with_confirmation",
+                "dispatchly_import_load_with_confirmation_stops",
+            }:
                 raise HTTPException(409, "A matching load already exists or multiple brokers match. Refresh and check the agency directory.")
             raise HTTPException(
                 409,
@@ -214,14 +255,22 @@ async def call_load_rpc(
                 "or cannot be edited in its current state",
             )
 
+        if code == "PGRST202" and function_name in STOP_RPC_FALLBACKS:
+            raise HTTPException(
+                503, {"code": "multi_stop_setup_incomplete"}
+            )
+
         if code in {
-            "22023", "22003", "23514",
+            "22023", "22003", "22007", "23514",
             "23502", "23503"
         }:
             raise HTTPException(
                 422, "Invalid load or related records"
             )
-        if code == "PGRST202" and function_name == "dispatchly_import_load_with_confirmation":
+        if code == "PGRST202" and function_name in {
+            "dispatchly_import_load_with_confirmation",
+            "dispatchly_import_load_with_confirmation_stops",
+        }:
             raise HTTPException(503, {"code": "rate_confirmation_storage_setup_incomplete"})
 
         raise HTTPException(
@@ -241,6 +290,45 @@ async def call_load_rpc(
         ) from None
 
 
+async def call_load_rpc_with_legacy_fallback(
+    request: Request,
+    function_name: str,
+    payload: dict,
+    stop_count: int,
+) -> str:
+    try:
+        return await call_load_rpc(request, function_name, payload)
+    except HTTPException as error:
+        stops = payload["p_stops"]
+        if (
+            stop_count != 2
+            or any(stop.get(field) for stop in stops for field in ("facility", "address", "scheduled_time", "instructions"))
+            or stops[0]["location"].strip() != payload["p_origin"]
+            or stops[1]["location"].strip() != payload["p_destination"]
+            or stops[0].get("scheduled_date") != payload["p_pickup_date"]
+            or stops[1].get("scheduled_date") != payload["p_delivery_date"]
+            or function_name not in STOP_RPC_FALLBACKS
+            or error.status_code != 503
+            or not isinstance(error.detail, dict)
+            or error.detail.get("code") != "multi_stop_setup_incomplete"
+        ):
+            raise
+
+        logger.warning(
+            "Multi-stop RPC unavailable; saving a two-stop route "
+            "through the legacy load workflow"
+        )
+        legacy_payload = {
+            key: value for key, value in payload.items()
+            if key != "p_stops"
+        }
+        return await call_load_rpc(
+            request,
+            STOP_RPC_FALLBACKS[function_name],
+            legacy_payload,
+        )
+
+
 @router.post("/loads", status_code=201)
 async def create_cloud_load(
     body: LoadFields,
@@ -256,11 +344,17 @@ async def create_cloud_load(
 
     payload = {**normalize_load(body), "p_broker_id": str(body.broker_id)}
     payload["p_agency_id"] = agency_id
+    function_name = "dispatchly_create_load"
+    if body.stops is not None:
+        payload["p_stops"] = [stop.model_dump(mode="json") for stop in body.stops]
+        function_name = "dispatchly_create_load_with_stops"
 
-    load_id = await call_load_rpc(
-        request,
-        "dispatchly_create_load",
-        payload,
+    load_id = (
+        await call_load_rpc_with_legacy_fallback(
+            request, function_name, payload, len(body.stops)
+        )
+        if body.stops is not None
+        else await call_load_rpc(request, function_name, payload)
     )
 
     return {
@@ -277,7 +371,17 @@ async def create_imported_load(body: ConfirmedImport, request: Request):
     agency_id = str(context["agency"]["id"])
     payload = {**normalize_load(body), "p_agency_id": agency_id,
                "p_new_broker": normalized_broker(body.new_broker)}
-    load_id = await call_load_rpc(request, "dispatchly_create_imported_load", payload)
+    function_name = "dispatchly_create_imported_load"
+    if body.stops is not None:
+        payload["p_stops"] = [stop.model_dump(mode="json") for stop in body.stops]
+        function_name = "dispatchly_create_imported_load_with_stops"
+    load_id = (
+        await call_load_rpc_with_legacy_fallback(
+            request, function_name, payload, len(body.stops)
+        )
+        if body.stops is not None
+        else await call_load_rpc(request, function_name, payload)
+    )
     return {"id": load_id, "agency_id": agency_id, "message": "Load created"}
 
 
@@ -318,7 +422,17 @@ async def import_load_with_document(request: Request):
             "p_filename": filename or "rate-confirmation", "p_mime_type": mime,
             "p_data_base64": base64.b64encode(data).decode("ascii"),
         }
-        load_id = await call_load_rpc(request, "dispatchly_import_load_with_confirmation", payload)
+        function_name = "dispatchly_import_load_with_confirmation"
+        if body.stops is not None:
+            payload["p_stops"] = [stop.model_dump(mode="json") for stop in body.stops]
+            function_name = "dispatchly_import_load_with_confirmation_stops"
+        load_id = (
+            await call_load_rpc_with_legacy_fallback(
+                request, function_name, payload, len(body.stops)
+            )
+            if body.stops is not None
+            else await call_load_rpc(request, function_name, payload)
+        )
     return {"id": load_id, "agency_id": agency_id, "message": "Load and rate confirmation saved"}
 
 
@@ -367,11 +481,17 @@ async def update_cloud_load(
     payload = {**normalize_load(body), "p_broker_id": str(body.broker_id)}
     payload["p_agency_id"] = agency_id
     payload["p_load_id"] = str(load_id)
+    function_name = "dispatchly_update_load"
+    if body.stops is not None:
+        payload["p_stops"] = [stop.model_dump(mode="json") for stop in body.stops]
+        function_name = "dispatchly_update_load_with_stops"
 
-    updated_id = await call_load_rpc(
-        request,
-        "dispatchly_update_load",
-        payload,
+    updated_id = (
+        await call_load_rpc_with_legacy_fallback(
+            request, function_name, payload, len(body.stops)
+        )
+        if body.stops is not None
+        else await call_load_rpc(request, function_name, payload)
     )
 
     return {

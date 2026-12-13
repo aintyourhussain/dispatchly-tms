@@ -17,6 +17,7 @@ from urllib.parse import quote
 from uuid import UUID
 
 import httpx
+from supabase_http import supabase_client
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
@@ -105,7 +106,7 @@ async def rpc(request_headers: dict[str, str], name: str, payload: dict):
     if name not in allowed:
         raise RuntimeError("Unrecognized POD RPC")
     try:
-        async with httpx.AsyncClient(timeout=20, follow_redirects=False) as client:
+        async with supabase_client(20) as client:
             response = await client.post(
                 endpoint(f"/rest/v1/rpc/{name}"),
                 headers={**request_headers, "Content-Type": "application/json"},
@@ -253,7 +254,7 @@ def validated_pod_download_reference(
 async def upload_object(headers: dict[str, str], path: str, mime: str, blob: bytes) -> None:
     url = endpoint(f"/storage/v1/object/{BUCKET}/{quote(path, safe='/')}")
     try:
-        async with httpx.AsyncClient(timeout=45, follow_redirects=False) as client:
+        async with supabase_client(45) as client:
             response = await client.post(
                 url, headers={**headers, "Content-Type": mime, "x-upsert": "false", "Cache-Control": "no-store"},
                 content=blob,
@@ -282,10 +283,7 @@ async def read_uploaded_pod_bytes(
     content = bytearray()
 
     try:
-        async with httpx.AsyncClient(
-            timeout=45,
-            follow_redirects=False,
-        ) as client:
+        async with supabase_client(45) as client:
 
             async with client.stream(
                 "GET",
@@ -344,7 +342,7 @@ async def query_documents(headers: dict[str, str], agency_id: str, load_id: UUID
     if document_id is not None:
         params["id"] = f"eq.{document_id}"
     try:
-        async with httpx.AsyncClient(timeout=20, follow_redirects=False) as client:
+        async with supabase_client(20) as client:
             response = await client.get(endpoint("/rest/v1/documents"), headers=headers, params=params)
     except httpx.RequestError:
         raise HTTPException(503, "POD list temporarily unavailable") from None
@@ -473,7 +471,7 @@ async def download_pod_document(
     )
     url = endpoint(f"/storage/v1/object/authenticated/{BUCKET}/{quote(path, safe='/')}")
     try:
-        async with httpx.AsyncClient(timeout=45, follow_redirects=False) as client:
+        async with supabase_client(45) as client:
             async with client.stream("GET", url, headers=headers) as upstream:
                 if upstream.status_code == 401:
                     raise HTTPException(401, "Session expired")

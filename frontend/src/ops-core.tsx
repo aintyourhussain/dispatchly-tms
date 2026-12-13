@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { api } from './api'
 import { EmptyState, Modal } from './ArcticUI'
+import './ops.css'
+
+export const maxDocumentBytes = 6 * 1024 * 1024
 
 export type Scope = { token: string; agency: string; role: string; userId: string }
 export type Carrier = {
@@ -11,10 +14,16 @@ export type Carrier = {
 export type Broker = { id: string; name: string; mc: string | null; email: string | null; phone: string | null }
 export type Fleet = { id: string; carrier_id: string; unit_number?: string; equipment?: string; name?: string; phone?: string | null; status: string }
 export type LoadStatus = 'booked' | 'dispatched' | 'picked_up' | 'in_transit' | 'delivered' | 'cancelled'
+export type LoadStop = {
+  id: string; sequence_no: number; stop_type: 'pickup' | 'delivery'; facility: string | null
+  location: string; address: string | null; scheduled_date: string | null; scheduled_time: string | null
+  instructions: string | null; status: string; pod_status: string
+}
 export type Load = {
   id: string; carrier_id: string; broker_id: string; truck_id: string | null; driver_id: string | null;
   load_number: string; origin: string; destination: string; pickup_date: string; delivery_date: string;
-  gross_cents: number; status: LoadStatus; pod_status: string;
+  gross_cents: number; status: LoadStatus; pod_status: string; stops?: LoadStop[]
+  multi_stop_available?: boolean
 }
 export type OpsRequest = Parameters<typeof api>[1]
 export type RequestData = <T>(path: string, options?: OpsRequest) => Promise<T>
@@ -135,8 +144,8 @@ export function Select({ name, label, initial, options }: {
 }
 
 type Column<T> = { label: string; render: (row: T) => ReactNode; sort?: (row: T) => string | number }
-export function Table<T>({ rows, rowId, columns, empty }: {
-  rows: T[]; rowId: (row: T) => string; columns: Column<T>[]; empty: string
+export function Table<T>({ rows, rowId, columns, empty, title }: {
+  rows: T[]; rowId: (row: T) => string; columns: Column<T>[]; empty: string; title?: string
 }) {
   const [page, setPage] = useState(0)
   const [sort, setSort] = useState<{ index: number; desc: boolean }>()
@@ -148,7 +157,7 @@ export function Table<T>({ rows, rowId, columns, empty }: {
   }) : rows
   const maxPage = Math.max(0, Math.ceil(rows.length / 15) - 1)
   const currentPage = Math.min(page, maxPage)
-  return <div className="card data-register"><div className="table-wrap" tabIndex={0} role="region" aria-label="Records table"><table>
+  return <div className="card data-register">{title && <h2>{title}</h2>}<div className="table-wrap" tabIndex={0} role="region" aria-label={title || 'Records table'}><table>
     <thead><tr>{columns.map((c,i) => <th key={c.label} scope="col" aria-sort={i === sort?.index ?
       (sort.desc ? 'descending' : 'ascending') : undefined}>{c.sort ? <button type="button" className="ops-sort" onClick={() => {
         setSort({ index: i, desc: sort?.index === i && !sort.desc }); setPage(0)

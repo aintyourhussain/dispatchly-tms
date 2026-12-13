@@ -8,6 +8,7 @@ from typing import Literal
 from uuid import UUID
 
 import httpx
+from supabase_http import supabase_client
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
@@ -119,10 +120,7 @@ async def fleet_rpc(
     headers["Content-Type"] = "application/json"
 
     try:
-        async with httpx.AsyncClient(
-            timeout=15,
-            follow_redirects=False,
-        ) as client:
+        async with supabase_client(15) as client:
             response = await client.post(
                 f"{url.rstrip('/')}/rest/v1/rpc/{function_name}",
                 headers=headers,
@@ -215,10 +213,7 @@ async def fleet_read(
         params["carrier_id"] = f"eq.{carrier_id}"
 
     try:
-        async with httpx.AsyncClient(
-            timeout=15,
-            follow_redirects=False,
-        ) as client:
+        async with supabase_client(15) as client:
             response = await client.get(
                 f"{url.rstrip('/')}/rest/v1/{resource}",
                 headers=session_headers(request),

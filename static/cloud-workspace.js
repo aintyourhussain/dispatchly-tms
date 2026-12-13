@@ -5101,6 +5101,15 @@ $('final-rate-extract').addEventListener('click',async()=>{
     const data=await res.json().catch(()=>({}));if(!current())return;
     if(res.status===401){captured.onSignOut();return;}
     if(!res.ok){
+      if(res.status===429){
+        const detail=data.detail;
+        const reason=detail?.code==='ai_provider_rate_limit'?'The AI provider is temporarily limiting extraction.'
+          :detail?.code==='ai_upload_rate_limit'?'You’ve reached the rate confirmation upload limit.':'The rate confirmation service is busy.';
+        const seconds=detail?.retry_after;
+        const unit=seconds<60?'second':'minute';
+        const count=seconds<60?seconds:Math.ceil(seconds/60);
+        throw Error(reason+(Number.isSafeInteger(seconds)&&seconds>0?' Try again in '+count+' '+unit+(count===1?'':'s')+'.':' Try again shortly.'));
+      }
       if(res.status===503)throw Error('AI-assisted import is currently unavailable.');
       throw Error(requestMessage(res.status,data.detail,'We couldn’t extract the details from this file.'));
     }

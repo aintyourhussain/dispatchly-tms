@@ -11,6 +11,7 @@ from urllib.parse import quote
 from uuid import UUID
 
 import httpx
+from supabase_http import supabase_client
 from fastapi import APIRouter, HTTPException, Request
 
 import cloud_pod
@@ -40,9 +41,7 @@ async def read_reserved_object(
         f"{cloud_pod.BUCKET}/{quote(path, safe='/')}"
     )
     try:
-        async with httpx.AsyncClient(
-            timeout=45, follow_redirects=False
-        ) as client:
+        async with supabase_client(45) as client:
             async with client.stream(
                 "GET", url,
                 headers={**headers, "Cache-Control": "no-store"},

@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react'
 import {api} from './api'
 import {EmptyState, Modal} from './ArcticUI'
+import './finance.css'
 
 export type FinanceScope = {token: string; agency: string; role: string; userId: string}
 export type Carrier = {carrier_id: string; status: string; carrier?: {legal_name?: string}}

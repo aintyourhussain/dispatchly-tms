@@ -1,4 +1,5 @@
 import {useState, type FormEvent} from 'react'
+import {Link} from 'react-router-dom'
 import { StatusBadge } from './ArcticUI'
 import {api, ApiError, formatDate as dateLabel, type Session} from './api'
 import {carrierName, FinanceDialog, FinanceStatus, FinanceTable, messageOf, useFinanceLifetime,
@@ -241,7 +242,7 @@ export function FinanceSettings({scope, session, refresh}: {
   return <div className="finance-stack">
     {notice && <p role={notice.error ? 'alert' : 'status'} className={notice.error ? 'error' : undefined}>{notice.text}</p>}
     <div className="finance-settings">
-      <section className="card finance-stack"><h2>Agency profile</h2>{scope.role === 'owner'
+      <section className="card finance-stack"><h2>Company profile</h2>{scope.role === 'owner'
         ? <form className="fields finance-fields" onSubmit={event => void save(event, 'agency')}>
           <label>Agency name<input required minLength={2} maxLength={120} value={name} disabled={busy}
             onChange={event => setName(event.target.value)}/></label>
@@ -250,6 +251,12 @@ export function FinanceSettings({scope, session, refresh}: {
       <section className="card finance-stack"><h2>My account</h2>
         <dl className="finance-role-list"><div><dt>Email</dt><dd>{session.email || '—'}</dd></div>
           <div><dt>Agency role</dt><dd>{roleName(scope.role)}</dd></div></dl>
+      </section>
+      <section className="card finance-stack"><h2>Workspace access</h2>
+        <p className="muted">Supabase verifies email and manages sign-in and recovery.</p>
+        {['owner','manager'].includes(scope.role) && <div className="actions">
+          <Link className="button" to="/team">Manage team</Link><Link className="button" to="/carriers">Manage carrier access</Link>
+        </div>}
       </section>
       {membership?.subscription_status && <section className="card finance-stack"><h2>Subscription &amp; billing</h2>
         <dl className="finance-role-list"><div><dt>Plan</dt><dd>{membership.plan_name || 'Current plan'}</dd></div>

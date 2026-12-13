@@ -26,9 +26,10 @@ def invalid_response():
 
 
 async def read(request: Request, operation: str, **params) -> tuple[str, str, dict]:
-    # The API checks the selected workspace and the database checks it again
-    # before reading the saved records with this same user's token.
-    agency, carrier, headers = await auth.workspace(request)
+    # Each read RPC calls require_carrier_app_access with the same JWT and
+    # selected IDs in the transaction that returns the records.
+    headers = await auth.carrier_headers(request)
+    agency, carrier = auth.workspace_ids(request)
     result = await auth.mobile_rpc(
         headers,
         f"dispatchly_carrier_app_{operation}",

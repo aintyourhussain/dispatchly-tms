@@ -52,7 +52,7 @@
   gap: var(--space-1);
   width: min(240px, 100%);
   padding: var(--space-2);
-  box-shadow: 0 8px 28px #0f172a18;
+  box-shadow: 0 8px 28px var(--shadow);
 }
 .load-action-items .button { justify-content: flex-start; text-align: left; }
 @media (max-width: 600px) {

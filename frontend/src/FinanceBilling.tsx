@@ -1,7 +1,7 @@
 import {useState, type FormEvent} from 'react'
 import {useSearchParams} from 'react-router-dom'
 import {Calculator, ReceiptText} from 'lucide-react'
-import {StatusBadge} from './ArcticUI'
+import {Metric, StatusBadge} from './ArcticUI'
 import {api, ApiError, formatDate as dateLabel, usd} from './api'
 import {invoiceLabel, outstanding, parseCents, samePeriod, weekEnd, type BillingSelection, type Invoice} from './financeModel'
 import {carrierName, FinanceDialog, FinanceStatus, FinanceTable, messageOf, saveDownload,
@@ -285,6 +285,9 @@ export default function FinanceBilling({scope}: {scope: FinanceScope}) {
     row.invoice_number, names.get(row.carrier_id), invoiceLabel(row),
   ].some(value => value?.toLowerCase().includes(query.trim().toLowerCase())))
   const refreshRegister = () => setRevision(previous => previous + 1)
+  const register = invoices.data || []
+  const open = register.filter(item => item.status === 'issued')
+  const knownOutstanding = open.reduce((total, item) => total + BigInt(outstanding(item) ?? 0), 0n)
 
   async function download(item: Invoice) {
     if (downloadId) return
@@ -309,21 +312,21 @@ export default function FinanceBilling({scope}: {scope: FinanceScope}) {
   const action = (item: Invoice, kind: InvoiceAction, label: string) => <button type="button" className={kind === 'void'
     ? 'button danger' : 'button'} onClick={() => setDialog({action: kind, item})}>{label}</button>
   return <div className="finance-stack">
+    {invoices.data && <div className="metric-grid" aria-label="Invoice register summary">
+      <div className="card"><Metric label="Draft invoices" value={register.filter(item => item.status === 'draft').length} detail="Current register" /></div>
+      <div className="card"><Metric label="Open invoices" value={open.length} detail="Current register" /></div>
+      <div className="card"><Metric label="Paid invoices" value={register.filter(item => item.status === 'paid').length} detail="Current register" /></div>
+      <div className="card"><Metric label="Known outstanding" value={usd(knownOutstanding)} detail="Current register" /></div>
+    </div>}
     <nav className="finance-jumps" aria-label="Billing sections">
       <a className="button" href="#weekly-billing"><Calculator size={15} aria-hidden="true" />Weekly billing</a>
       <a className="button" href="#invoice-register"><ReceiptText size={15} aria-hidden="true" />Invoice register</a>
     </nav>
     {carriers.error && <FinanceStatus error={carriers.error}/>}
-    <WeeklyBilling scope={scope} carriers={carriers.data} refreshRegister={refreshRegister}/>
     <section id="invoice-register" className="card finance-stack">
-      <div className="finance-heading"><div><h2>Invoice register</h2><p className="muted">Search the 100 most recent invoices. See Reports &amp; Analytics for complete period totals.</p></div>
+      <div className="finance-heading"><div><h2>Settlement ledger</h2><p className="muted">Search the 100 most recent invoices. See Reports for complete period totals.</p></div>
         <button className="button" type="button" onClick={refreshRegister}>Refresh</button></div>
       {notice && <p role={notice.error ? 'alert' : 'status'} className={'feedback ' + (notice.error ? 'error' : 'success')}>{notice.text}</p>}
-      {invoices.data && <dl className="finance-metrics" aria-label="Invoice counts in the current register">
-        <div><dt>Drafts</dt><dd>{invoices.data.filter(item => item.status === 'draft').length}</dd></div>
-        <div><dt>Open issued invoices</dt><dd>{invoices.data.filter(item => item.status === 'issued').length}</dd></div>
-        <div><dt>Paid invoices</dt><dd>{invoices.data.filter(item => item.status === 'paid').length}</dd></div>
-      </dl>}
       <div className="fields finance-fields">
         <label>Search invoices<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Invoice number, carrier or status"/></label>
         <label>Carrier<select value={selectedCarrier} onChange={event => setSelectedCarrier(event.target.value)}><option value="">All carriers</option>
@@ -358,6 +361,7 @@ export default function FinanceBilling({scope}: {scope: FinanceScope}) {
           ]}
         })} empty="No invoices match this view."/> : <FinanceStatus error={invoices.error} waiting="Loading invoices…"/>}
     </section>
+    <WeeklyBilling scope={scope} carriers={carriers.data} refreshRegister={refreshRegister}/>
     {dialog && <InvoiceDialog {...dialog} scope={scope} onClose={() => setDialog(undefined)}
       onSaved={text => {setDialog(undefined); setNotice({text}); refreshRegister()}}
       onUncertain={id => {

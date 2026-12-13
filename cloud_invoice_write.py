@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from uuid import UUID
 
 import httpx
+from supabase_http import supabase_client
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
@@ -58,7 +59,7 @@ async def create_cloud_draft_invoice(body: DraftInvoiceRequest, request: Request
     }
 
     try:
-        async with httpx.AsyncClient(timeout=25, follow_redirects=False) as client:
+        async with supabase_client(25) as client:
             result = await client.post(
                 f"{url.rstrip('/')}/rest/v1/rpc/dispatchly_create_draft_invoice",
                 headers={

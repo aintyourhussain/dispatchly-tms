@@ -5,6 +5,7 @@ from uuid import UUID
 import os
 import re
 import httpx
+from supabase_http import supabase_client
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -38,7 +39,7 @@ async def rpc(request, invoice_id, name, roles, args=None, *, write=False):
     payload={'p_agency_id':agency,'p_invoice_id':str(invoice_id),**(args or {})}
     uncertain='Invoice operation result uncertain; refresh invoice list and payment history before retrying' if write else 'Invoice history unavailable'
     try:
-        async with httpx.AsyncClient(timeout=30,follow_redirects=False) as client:
+        async with supabase_client(30) as client:
             r=await client.post(f"{url.rstrip('/')}/rest/v1/rpc/{name}",json=payload,headers={'apikey':key,'Authorization':f'Bearer {token.strip()}','Accept':'application/json','Content-Type':'application/json','Cache-Control':'no-store'})
     except httpx.RequestError:
         raise HTTPException(503,uncertain) from None

@@ -1,12 +1,14 @@
 """Agency onboarding, owner settings and finance reporting via user JWT RPCs."""
 from datetime import date
 import json
+import logging
 import os
 import re
 from typing import Literal
 from urllib.parse import urlsplit
 from uuid import UUID
 import httpx
+from supabase_http import supabase_client
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, ConfigDict
@@ -14,6 +16,7 @@ import auth_client
 from cloud_load_write import require_cloud_mode
 
 router = APIRouter(prefix='/api/cloud', tags=['Agency administration and reports'])
+logger = logging.getLogger(__name__)
 ROLES = Literal['manager','dispatcher','accountant','viewer']
 class Strict(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -58,7 +61,7 @@ def employee_auth_settings():
         raise HTTPException(503, {'code': 'employee_setup_incomplete'}) from None
     return url, key, redirect
 
-async def rpc(request: Request, name: str, payload: dict, roles=None):
+async def rpc(request: Request, name: str, payload: dict, roles=None, *, include_identity=False):
     require_cloud_mode()
     scheme, _, token = request.headers.get('authorization','').partition(' ')
     if scheme.lower()!='bearer' or not token.strip() or len(token)>8192:
@@ -73,9 +76,12 @@ async def rpc(request: Request, name: str, payload: dict, roles=None):
             raise HTTPException(401,'Valid session required')
     url,key=auth_client.supabase_settings()
     try:
-        async with httpx.AsyncClient(timeout=20,follow_redirects=False) as client:
+        async with supabase_client(20) as client:
             res=await client.post(f'{url}/rest/v1/rpc/{name}',headers={'apikey':key,'Authorization':f'Bearer {token}','Cache-Control':'no-store'},json=payload)
     except httpx.RequestError:
+        if include_identity:
+            logger.warning("request_id=%s workspace RPC connection failed", getattr(request.state, 'request_id', '-'))
+            raise HTTPException(503, {'code': 'workspace_database_unavailable'}) from None
         raise HTTPException(503,'Operation result unavailable; refresh before retrying') from None
     try: data=res.json()
     except ValueError: data=None
@@ -84,6 +90,10 @@ async def rpc(request: Request, name: str, payload: dict, roles=None):
         if name == 'dispatchly_platform_context' and code in ('PGRST202', '42883'):
             # Fail closed. Never fall back to pre-platform membership checks.
             raise HTTPException(503, 'Workspace setup incomplete. Contact the platform administrator.')
+        if include_identity and (res.status_code >= 500 or code in {'42P01', '42703', 'PGRST106'}):
+            logger.warning("request_id=%s workspace RPC upstream_status=%d",
+                           getattr(request.state, 'request_id', '-'), res.status_code)
+            raise HTTPException(503, {'code': 'workspace_database_unavailable'})
         if name == 'dispatchly_platform_search_agencies' and code in ('PGRST202', '42883'):
             raise HTTPException(503, {'code': 'platform_agency_search_setup_incomplete'})
         if name == 'dispatchly_agency_dashboard' and code == 'PGRST202':
@@ -95,6 +105,8 @@ async def rpc(request: Request, name: str, payload: dict, roles=None):
         messages={401:'Session expired',403:'Permission denied or email not confirmed',404:'Record or invitation unavailable',409:'Operation conflicts with existing membership or records',422:'Invalid input',503:'Operation unavailable; refresh before retrying'}
         raise HTTPException(status,messages[status])
     if not isinstance(data,dict): raise HTTPException(503,'Unexpected operation response')
+    if include_identity:
+        data = {**data, 'user_id': user['id'], 'email': user.get('email')}
     return JSONResponse(data,headers={'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'})
 
 @router.post('/onboarding/agency')
@@ -175,3 +187,14 @@ async def dashboard(request: Request):
 async def report(request:Request,start:date,end:date):
     if end<start or (end-start).days>365: raise HTTPException(422,'Choose up to 366 days')
     return await rpc(request,'dispatchly_billing_report',{'p_start':start.isoformat(),'p_end':end.isoformat()},{'owner','manager','accountant'})
+
+
+@router.get('/reports/operations')
+async def operations_report(request: Request, start: date, end: date, carrier_id: UUID | None = None):
+    if end < start or (end - start).days > 365:
+        raise HTTPException(422, 'Choose up to 366 days')
+    return await rpc(request, 'dispatchly_operations_report', {
+        'p_start': start.isoformat(),
+        'p_end': end.isoformat(),
+        'p_carrier_id': str(carrier_id) if carrier_id else None,
+    }, {'owner', 'manager', 'accountant'})

@@ -38,6 +38,7 @@ with tempfile.TemporaryDirectory() as temp:
 
     current_role = "owner"
     calls = []
+    stop_schema_missing = {"value": False}
 
     async def fake_authorize(request, allowed_roles):
         if request.headers.get("authorization") != (
@@ -61,6 +62,10 @@ with tempfile.TemporaryDirectory() as temp:
     async def fake_rpc(request, function_name, payload):
         assert payload["p_agency_id"] == AGENCY_A
         calls.append((function_name, payload))
+        if stop_schema_missing["value"] and function_name.endswith("_with_stops"):
+            raise HTTPException(
+                503, {"code":"multi_stop_setup_incomplete"}
+            )
         return LOAD_ID
 
     headers = {
@@ -78,6 +83,11 @@ with tempfile.TemporaryDirectory() as temp:
         "delivery_date": "2026-11-25",
         "gross_cents": 250000,
     }
+    stops = [
+        {"stop_type":"pickup","location":"Dallas, TX","scheduled_date":"2026-11-23"},
+        {"stop_type":"delivery","location":"Memphis, TN","scheduled_date":"2026-11-24"},
+        {"stop_type":"delivery","location":"Atlanta, GA","scheduled_date":"2026-11-25"},
+    ]
 
     with patch.object(
         auth_client,
@@ -100,19 +110,69 @@ with tempfile.TemporaryDirectory() as temp:
             assert calls[-1][0] == "dispatchly_create_load"
             print("PASS: Owner creates load")
 
+            single_route = [
+                {"stop_type":"pickup","location":"Dallas, TX","scheduled_date":"2026-11-23"},
+                {"stop_type":"delivery","location":"Atlanta, GA","scheduled_date":"2026-11-25"},
+            ]
+            response = client.post(
+                "/api/cloud/loads",
+                headers=headers,
+                json={**load, "stops":single_route},
+            )
+            assert response.status_code == 201, response.text
+            assert calls[-1][0] == "dispatchly_create_load_with_stops"
+
+            stop_schema_missing["value"] = True
+            response = client.post(
+                "/api/cloud/loads",
+                headers=headers,
+                json={**load, "stops":single_route},
+            )
+            assert response.status_code == 201, response.text
+            assert calls[-2][0] == "dispatchly_create_load_with_stops"
+            assert calls[-1][0] == "dispatchly_create_load"
+            count = len(calls)
+            response = client.post("/api/cloud/loads", headers=headers, json={
+                **load, "stops": [{**single_route[0], "facility": "Retain this facility"}, single_route[1]],
+            })
+            assert response.status_code == 503 and response.json()["detail"]["code"] == "multi_stop_setup_incomplete"
+            assert len(calls) == count + 1 and calls[-1][0] == "dispatchly_create_load_with_stops"
+            stop_schema_missing["value"] = False
+            print("PASS: Single-route create falls back when stop schema is unavailable")
+
+            response = client.post(
+                "/api/cloud/loads",
+                headers=headers,
+                json={**load, "stops":stops},
+            )
+            assert response.status_code == 201, response.text
+            assert calls[-1][0] == "dispatchly_create_load_with_stops"
+            assert calls[-1][1]["p_stops"][1]["location"] == "Memphis, TN"
+            before_invalid = len(calls)
+            invalid_stops = client.post(
+                "/api/cloud/loads",
+                headers=headers,
+                json={**load, "stops":[stops[1],stops[0]]},
+            )
+            assert invalid_stops.status_code == 422
+            assert len(calls) == before_invalid
+            print("PASS: Ordered stop validation and atomic multi-stop load writer selection")
+
             document = BytesIO()
             writer = PdfWriter()
-            writer.add_blank_page(612, 792)
+            for _ in range(14):
+                writer.add_blank_page(612, 792)
             writer.write(document)
             original = document.getvalue()
             imported = client.post(
                 "/api/cloud/loads/import-with-document", headers=headers,
-                data={"draft": json.dumps({**load, "reviewed": True})},
+                data={"draft": json.dumps({**load, "stops":stops, "reviewed": True})},
                 files={"document": ("rate.pdf", original, "application/pdf")},
             )
             assert imported.status_code == 201, imported.text
             function, payload = calls[-1]
-            assert function == "dispatchly_import_load_with_confirmation"
+            assert function == "dispatchly_import_load_with_confirmation_stops"
+            assert payload["p_stops"][2]["location"] == "Atlanta, GA"
             assert payload["p_existing_broker_id"] == BROKER
             assert base64.b64decode(payload["p_data_base64"]) == original
             invalid = client.post(
@@ -121,15 +181,15 @@ with tempfile.TemporaryDirectory() as temp:
                 files={"document": ("rate.pdf", b"invalid", "application/pdf")},
             )
             assert invalid.status_code == 415
-            print("PASS: Multipart import preserves original bytes and rejects invalid files")
+            print("PASS: Multipart import preserves the original 14-page PDF and rejects invalid files")
 
             response = client.patch(
                 f"/api/cloud/loads/{LOAD_ID}",
                 headers=headers,
-                json={**load, "gross_cents": 275000},
+                json={**load, "stops":stops, "gross_cents": 275000},
             )
             assert response.status_code == 200, response.text
-            assert calls[-1][0] == "dispatchly_update_load"
+            assert calls[-1][0] == "dispatchly_update_load_with_stops"
             assert calls[-1][1]["p_load_id"] == LOAD_ID
             print("PASS: Owner edits load")
 

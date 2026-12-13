@@ -1,4 +1,5 @@
 import {useState, type FormEvent} from 'react'
+import {Metric} from './ArcticUI'
 import {formatDate as dateLabel, usd} from './api'
 import {reportCsv, type ReportRow} from './financeModel'
 import {carrierName, FinanceStatus, FinanceTable, saveDownload, useFinanceResource, type FinanceScope} from './FinanceUI'
@@ -11,6 +12,11 @@ export type BillingReport = {
 }
 
 type Period = {start: string; end: string}
+type OperationsReport = Period & {
+  buckets: (Period & {delivered: number; freight_cents: string})[]
+  carriers: {id: string; name: string}[]
+  rows: {carrier_id: string; carrier_name: string; total: number; delivered: number; pod_verified: number; freight_cents: string}[]
+}
 const dateToday = () => new Date().toISOString().slice(0, 10)
 
 export default function FinanceReports({scope}: {scope: FinanceScope}) {
@@ -21,10 +27,21 @@ export default function FinanceReports({scope}: {scope: FinanceScope}) {
   const [draft, setDraft] = useState(period)
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
+  const [carrier, setCarrier] = useState('')
+  const [operationsCarrier, setOperationsCarrier] = useState('')
+  const [chart, setChart] = useState<'delivered' | 'freight'>('delivered')
   const {data, error: requestError} = useFinanceResource<BillingReport>(
     '/api/cloud/reports/billing?' + new URLSearchParams(period), scope, revision,
   )
   const report = data && data.start === period.start && data.end === period.end ? data : undefined
+  const operationsParams = new URLSearchParams({...period, ...(operationsCarrier ? {carrier_id: operationsCarrier} : {})})
+  const operations = useFinanceResource<OperationsReport>('/api/cloud/reports/operations?' + operationsParams, scope, revision)
+  const operationsRows = operations.data?.rows || []
+  const delivered = operationsRows.reduce((total, row) => total + row.delivered, 0)
+  const freight = operationsRows.reduce((total, row) => total + BigInt(row.freight_cents), 0n)
+  const buckets = operations.data?.buckets || []
+  const barValues = buckets.map(bucket => chart === 'delivered' ? BigInt(bucket.delivered) : BigInt(bucket.freight_cents))
+  const peak = barValues.reduce((maximum, value) => value > maximum ? value : maximum, 1n)
   const changed = draft.start !== period.start || draft.end !== period.end
   const sum = (field: 'issued_cents' | 'recorded_cents' | 'outstanding_cents' | 'draft_cents' | 'unknown_balance_count') =>
     report?.rows.reduce((total, row) => total + BigInt(row[field]), 0n) ?? 0n
@@ -43,6 +60,7 @@ export default function FinanceReports({scope}: {scope: FinanceScope}) {
     }
     setError('')
     setPeriod(draft)
+    setOperationsCarrier(carrier)
     setRevision(value => value + 1)
   }
 
@@ -52,12 +70,50 @@ export default function FinanceReports({scope}: {scope: FinanceScope}) {
   }
 
   return <div className="finance-stack">
+    {operations.data ? <>
+      <div className="metric-grid">
+        <div className="card"><Metric label="Deliveries" value={delivered} detail="By scheduled delivery date" /></div>
+        <div className="card"><Metric label="Freight revenue per delivered load" value={delivered ? usd((freight + BigInt(delivered) / 2n) / BigInt(delivered)) : '—'} /></div>
+        <div className="card"><Metric label="On-time delivery" value="—" detail="Actual delivery times unavailable" /></div>
+        <div className="card"><Metric label="Equipment utilization" value="—" detail="Equipment activity unavailable" /></div>
+      </div>
+      <section className="card finance-stack">
+        <div className="section-heading"><h2>{chart === 'delivered' ? 'Loads completed' : 'Freight revenue trend'}</h2>
+          <label>Chart metric<select value={chart} onChange={event => setChart(event.target.value === 'freight' ? 'freight' : 'delivered')}>
+            <option value="delivered">Deliveries</option><option value="freight">Freight revenue</option>
+          </select></label></div>
+        <div className="report-chart-scroll" tabIndex={0} role="region" aria-label="Shipment activity chart">
+          <ol className="report-bars">{buckets.map((bucket, index) => {
+            const amount = chart === 'delivered' ? bucket.delivered.toLocaleString() : usd(bucket.freight_cents)
+            const label = dateLabel(bucket.start) + (bucket.start === bucket.end ? '' : ' – ' + dateLabel(bucket.end))
+            return <li key={bucket.start} title={label + ' · ' + amount}>
+              <span className="report-bar-value">{amount}</span>
+              <span className="report-bar-track"><span style={{height: Number(barValues[index] * 100n / peak) + '%'}} /></span>
+              <small><time dateTime={bucket.start}>{bucket.start.slice(5)}</time><span className="sr-only"> {label}</span></small>
+            </li>
+          })}</ol>
+        </div>
+        <p className="muted">By scheduled delivery date, for shipments recorded as delivered.</p>
+      </section>
+      <section className="card finance-stack"><h2>Carrier delivery performance</h2>
+        <FinanceTable columns={['Carrier', 'Loads in period', 'Delivered', 'Verified PODs', 'Delivered freight']}
+          rows={operationsRows.map(row => ({id: row.carrier_id, cells: [row.carrier_name, row.total, row.delivered,
+            row.pod_verified, usd(row.freight_cents)]}))} empty="No carrier loads in this period." />
+      </section>
+    </> : operations.error
+      ? <p className="feedback" role="status">Shipment analytics are unavailable. Billing reports remain available below.</p>
+      : <FinanceStatus waiting="Loading shipment analytics…" />}
     <section className="card finance-stack">
       <h2>Billing period report</h2>
       <p className="muted">Invoices are grouped by billing period end and loads by delivery date. Recorded payments are the current totals on those invoices.</p>
       <form className="fields finance-fields" onSubmit={run}>
         <label>From<input type="date" required value={draft.start} onChange={event => setDraft({...draft, start: event.target.value})}/></label>
         <label>Through<input type="date" required value={draft.end} onChange={event => setDraft({...draft, end: event.target.value})}/></label>
+        <label>Shipment analytics carrier<select value={carrier} onChange={event => setCarrier(event.target.value)}>
+          <option value="">All carriers</option>
+          {carrier && !operations.data?.carriers.some(item => item.id === carrier) && <option value={carrier}>Selected carrier</option>}
+          {operations.data?.carriers.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
+        </select></label>
         <button className="button primary" type="submit">Run report</button>
         <button className="button" type="button" disabled={!report || changed} onClick={download}>Export CSV</button>
       </form>

@@ -120,6 +120,13 @@ with tempfile.TemporaryDirectory() as temp:
         assert response.json()["status"] == "dispatched"
         print("PASS: Owner status transition")
 
+        stop_url = f"/api/cloud/loads/{LOAD_ID}/stops/{AGENCY_B}/status"
+        assert client.put(
+            stop_url, headers=headers,
+            json={"expected_status":"pending","next_status":"in_progress"},
+        ).status_code == 404
+        print("PASS: Multi-stop status workflow remains disabled")
+
         # Manager can cancel with a reason.
         role["value"] = "manager"
 

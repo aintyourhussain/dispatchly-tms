@@ -4,17 +4,10 @@ from uuid import UUID
 from xml.sax.saxutils import escape
 
 from fastapi import APIRouter, HTTPException, Request, Response
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import letter
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, LongTable, KeepTogether
 
 from cloud_invoice_read import read_invoice, NO_CACHE
 
 router = APIRouter(prefix="/api/cloud", tags=["Cloud Invoice PDF"])
-NAVY = colors.HexColor("#143456")
-BLUE = colors.HexColor("#1768c7")
-PALE = colors.HexColor("#edf4fb")
 
 
 def usd(cents):
@@ -26,6 +19,14 @@ def rate(bps):
 
 
 def render_pdf(data):
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, LongTable, KeepTogether
+
+    NAVY = colors.HexColor("#143456")
+    BLUE = colors.HexColor("#1768c7")
+    PALE = colors.HexColor("#edf4fb")
     inv, lines = data["invoice"], data["lines"]
     status = inv["status"]
     draft = status == "draft"

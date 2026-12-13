@@ -1,0 +1,13 @@
+.truck-planner { display: grid; gap: .75rem; padding: 1rem 0; }
+.truck-stop { border: 1px solid var(--border); border-radius: var(--radius); margin: 0 0 .75rem; padding: .75rem; min-width: 0; }
+.truck-stop legend { font-weight: 650; padding-inline: .35rem; }
+.truck-stop .actions { align-items: end; margin-bottom: .5rem; }
+.truck-stop .actions label { flex: 1 1 13rem; }
+.truck-stop :is(input, select) { max-width: 100%; }
+.truck-stop .fields { margin-block: .5rem; }
+.truck-planner .truck-check { display: flex; align-items: flex-start; gap: .55rem; margin-block: .65rem; }
+.truck-check input[type="checkbox"] { width: auto; min-height: 0; margin-top: .25rem; }
+.truck-results { display: grid; gap: .5rem; }
+.truck-results dt { color: var(--muted); }
+.truck-results dd { margin-inline-start: 0; font-weight: 650; }
+.truck-route-drawing { display: block; width: 100%; height: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }

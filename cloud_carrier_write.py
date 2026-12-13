@@ -8,6 +8,7 @@ from typing import Literal
 from uuid import UUID
 
 import httpx
+from supabase_http import supabase_client
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
@@ -98,10 +99,7 @@ async def _post_rpc(
         raise HTTPException(401, "Session required")
 
     try:
-        async with httpx.AsyncClient(
-            timeout=15,
-            follow_redirects=False,
-        ) as client:
+        async with supabase_client(15) as client:
             response = await client.post(
                 f"{url}/rest/v1/rpc/{function_name}",
                 headers={

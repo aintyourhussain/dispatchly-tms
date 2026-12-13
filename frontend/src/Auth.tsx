@@ -4,13 +4,13 @@ import {
 } from 'react'
 import { api, ApiError, onSessionExpired, type Agency, type Membership, type Session } from './api'
 import { ArrowRight, ClipboardList, FileCheck2, Receipt, ShieldCheck } from 'lucide-react'
-import { StatusBadge } from './ArcticUI'
+import { BrandMark, StatusBadge } from './ArcticUI'
 import './auth-platform.css'
 
 type PublicConfig = { url: string; publishable_key: string; password_recovery: boolean }
-type Identity = { id: string; email?: string; user_metadata?: { company_name?: unknown; dispatchly_employee_code?: unknown } }
+type Identity = { id: string; email?: string; user_metadata?: Record<string, unknown> }
 type TokenResponse = { access_token: string; refresh_token?: string; expires_in?: number; user?: Identity }
-type Access = { platform_admin: boolean; memberships: Membership[] }
+type Access = { user_id: string; email?: string | null; platform_admin: boolean; memberships: Membership[] }
 type Credentials = { token: string; refreshToken?: string; expiresAt: number; identity?: Identity }
 type AuthState = {
   session: Session | null
@@ -18,9 +18,11 @@ type AuthState = {
   loading: boolean
   configError: string
   feedback: string
+  canRetry: boolean
+  reloadConfig: () => void
   companyName: string
   signIn: (email: string, password: string) => Promise<void>
-  signOut: () => Promise<void>
+  signOut: (options?: { confirmRemote: boolean }) => Promise<void>
   refresh: () => Promise<void>
 }
 
@@ -35,7 +37,11 @@ function workspaceError(error: unknown): string {
     if (error.status === 401) return expired
     if (error.status === 403) return 'We couldn’t verify your workspace access. Confirm your email or contact your administrator.'
     if (error.status === 503 && error.detail === workspaceSetupIncomplete) return workspaceSetupIncomplete
-    if (error.status === 503) return 'Workspace access is temporarily unavailable. Please try again shortly.'
+    if (error.status === 503 && error.detail && typeof error.detail === 'object' &&
+        'code' in error.detail && error.detail.code === 'workspace_database_unavailable') {
+      return 'The workspace database is temporarily unavailable. Try again shortly.'
+    }
+    if (error.status >= 500) return 'Workspace access is temporarily unavailable. Try again shortly.'
     if (error.status === 0) return error.message
   }
   return interrupted
@@ -60,6 +66,7 @@ async function accountRequest<T>(
     ...(body ? { body: JSON.stringify(body) } : {}),
     cache: 'no-store',
     redirect: 'error',
+    signal: AbortSignal.timeout(20_000),
   })
   const value = await response.json().catch(() => null)
   if (!response.ok) throw new ProviderError(response.status, value?.error_code ?? value?.code)
@@ -84,50 +91,82 @@ function parseCredentials(value: TokenResponse): Credentials {
   }
 }
 
-async function getSession(credentials: Credentials): Promise<Session> {
+const agencyRoles = new Set(['owner', 'manager', 'dispatcher', 'accountant', 'viewer'])
+
+function accountProfile(identity: Identity | undefined) {
+  const metadata = identity?.user_metadata
+  const name = [metadata?.full_name, metadata?.name].find(value => typeof value === 'string' && value.trim())
+  const fullName = typeof name === 'string' ? name.trim() : undefined
+  for (const value of [metadata?.avatar_url, metadata?.picture]) {
+    if (typeof value !== 'string') continue
+    try {
+      const url = new URL(value)
+      if (url.protocol === 'https:' && !url.username && !url.password) {
+        return { fullName, avatarUrl: url.href }
+      }
+    } catch {
+      // Use initials when there is no usable profile image.
+    }
+  }
+  return { fullName }
+}
+
+async function getSession(credentials: Credentials, signal: AbortSignal): Promise<Session> {
   const { token, identity } = credentials
-  // This must succeed before checking agency memberships. Missing platform setup fails closed.
-  const context = await api<Access>('/api/cloud/platform/context', { token })
-  if (typeof context?.platform_admin !== 'boolean' || !Array.isArray(context.memberships)) {
+  const context = await api<Access>('/api/cloud/platform/context', {
+    token, signal, timeoutMs: 15_000, notifyExpired: false,
+  })
+  if (typeof context?.platform_admin !== 'boolean' || !Array.isArray(context.memberships) ||
+      typeof context.user_id !== 'string' || !context.user_id || (identity?.id && identity.id !== context.user_id)) {
     throw new Error(interrupted)
   }
-  const profile = await api<{ user_id: string; email: string; agencies: Agency[] }>('/api/auth/me', { token })
-    .catch(error => {
-      if (error instanceof ApiError && error.status === 403) return null
-      throw error
-    })
-  if (profile && (!Array.isArray(profile.agencies) || !profile.user_id ||
-    (identity?.id && identity.id !== profile.user_id))) throw new Error(interrupted)
-  const userId = profile?.user_id || identity?.id
-  if (!userId) throw new Error(interrupted)
-  const permitted = new Set(context.memberships.filter(member => member.accessible === true).map(member => member.id))
+  const agencies: Agency[] = []
+  for (const member of context.memberships) {
+    if (!member || typeof member !== 'object') throw new Error(interrupted)
+    if (member.accessible !== true) continue
+    if (typeof member.id !== 'string' || !member.id || typeof member.name !== 'string' ||
+        !member.role || !agencyRoles.has(member.role) || member.membership_status !== 'active' ||
+        member.agency_status !== 'active') throw new Error(interrupted)
+    agencies.push({ id: member.id, name: member.name, role: member.role })
+  }
   return {
-    token, userId, email: profile?.email || identity?.email || '',
+    token, userId: context.user_id, email: context.email || identity?.email || '',
+    ...accountProfile(identity),
     platform: context.platform_admin, memberships: context.memberships,
-    agencies: (profile?.agencies || []).filter(agency => permitted.has(agency.id)),
+    agencies,
   }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<PublicConfig | null>(null)
   const [configError, setConfigError] = useState('')
+  const [configRevision, setConfigRevision] = useState(0)
   const [feedback, setFeedback] = useState('')
   const [loading, setLoading] = useState(true)
   const [session, setSession] = useState<Session | null>(null)
   const [companyName, setCompanyName] = useState('')
   const credentials = useRef<Credentials | null>(null)
   const epoch = useRef(0)
-  const readSequence = useRef(0)
+  const pending = useRef<{ controller: AbortController; promise: Promise<void> } | null>(null)
+  const [canRetry, setCanRetry] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
-    api<PublicConfig>('/api/auth/config', { signal: controller.signal })
+    api<PublicConfig>('/api/auth/config', { signal: controller.signal, timeoutMs: 15_000 })
       .then(publicConfig)
       .then(value => { if (!controller.signal.aborted) setConfig(value) })
-      .catch(() => { if (!controller.signal.aborted) setConfigError(authUnavailable) })
+      .catch(error => {
+        if (!controller.signal.aborted) setConfigError(error instanceof ApiError && error.status === 0 ? error.message : authUnavailable)
+      })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [])
+  }, [configRevision])
+
+  const reloadConfig = () => {
+    setConfigError('')
+    setLoading(true)
+    setConfigRevision(revision => revision + 1)
+  }
 
   useEffect(() => {
     if (!/(?:^#|&)(?:access_token|refresh_token|error)=/.test(window.location.hash)) return
@@ -137,63 +176,113 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clear = useCallback((message = '') => {
     epoch.current++
+    pending.current?.controller.abort()
+    pending.current = null
     const token = credentials.current?.token
     credentials.current = null
     setSession(null)
     setCompanyName('')
     setFeedback(message)
+    setCanRetry(false)
     return token
   }, [])
 
-  useEffect(() => onSessionExpired(expiredToken => {
-    if (credentials.current && expiredToken === credentials.current.token) clear(expired)
-  }), [clear])
-
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (options?: { confirmRemote: boolean }) => {
+    if (options?.confirmRemote && config && credentials.current) {
+      const generation = epoch.current
+      const token = credentials.current.token
+      try {
+        await accountRequest(config, 'logout?scope=local', undefined, { token })
+      } catch (error) {
+        if (!(error instanceof ProviderError && error.status === 401)) throw error
+      }
+      if (epoch.current === generation) clear('You’ve been signed out.')
+      return
+    }
     const token = clear('You’ve been signed out.')
     if (config && token) {
       await accountRequest(config, 'logout?scope=local', undefined, { token }).catch(() => undefined)
     }
   }, [clear, config])
 
-  const refresh = useCallback(async () => {
+  const verify = useCallback((renew = false): Promise<void> => {
     const current = credentials.current
-    if (!current) return
-    const request = ++readSequence.current
+    if (!current || !config) return Promise.resolve()
+    if (pending.current) return pending.current.promise
     const generation = epoch.current
-    try {
-      const next = await getSession(current)
-      if (epoch.current === generation && credentials.current === current && readSequence.current === request) {
+    const controller = new AbortController()
+    const promise = (async () => {
+      let active = current
+      const renewToken = async () => {
+        if (!active.refreshToken) throw new ApiError(401, null)
+        const updated = parseCredentials(await accountRequest<TokenResponse>(
+          config, 'token?grant_type=refresh_token', { refresh_token: active.refreshToken },
+        ))
+        if (controller.signal.aborted) return
+        if (updated.identity && active.identity && updated.identity.id !== active.identity.id) throw new ApiError(401, null)
+        updated.identity ??= active.identity
+        if (updated.identity && !updated.identity.user_metadata && active.identity?.user_metadata) {
+          updated.identity = { ...updated.identity, user_metadata: active.identity.user_metadata }
+        }
+        credentials.current = active = updated
+      }
+      try {
+        const renewFirst = renew || active.expiresAt <= Date.now()
+        if (renewFirst) await renewToken()
+        if (controller.signal.aborted) return
+        let next: Session
+        try {
+          next = await getSession(active, controller.signal)
+        } catch (error) {
+          if (controller.signal.aborted || renewFirst || !(error instanceof ApiError) || error.status !== 401) throw error
+          await renewToken()
+          if (controller.signal.aborted) return
+          next = await getSession(active, controller.signal)
+        }
+        if (controller.signal.aborted) return
+        const company = active.identity?.user_metadata?.company_name
+        setCompanyName(typeof company === 'string' ? company.trim().slice(0, 120) : '')
         setSession(next)
+        setCanRetry(false)
+        setFeedback('')
+      } catch (error) {
+        if (controller.signal.aborted) return
+        const rejected = (error instanceof ApiError && [401, 403].includes(error.status)) ||
+          (error instanceof ProviderError && [400, 401, 403].includes(error.status))
+        if (rejected) clear(error instanceof ProviderError ? expired : workspaceError(error))
+        else {
+          setSession(null)
+          setCanRetry(true)
+          setFeedback(workspaceError(error))
+        }
+        throw error
+      } finally {
+        if (epoch.current === generation) pending.current = null
       }
-    } catch (error) {
-      if (epoch.current === generation && credentials.current === current && readSequence.current === request) {
-        clear(workspaceError(error))
-      }
-      throw error
-    }
-  }, [clear])
+    })()
+    pending.current = { controller, promise }
+    return promise
+  }, [clear, config])
+
+  const refresh = useCallback(() => verify(), [verify])
+
+  useEffect(() => onSessionExpired(expiredToken => {
+    if (credentials.current?.token !== expiredToken) return
+    setSession(null)
+    void verify(true).catch(() => undefined)
+  }), [verify])
 
   const signIn = useCallback(async (email: string, password: string) => {
     if (!config) throw new Error(authUnavailable)
-    const generation = ++epoch.current
-    setFeedback('')
+    clear()
+    const generation = epoch.current
     const next = parseCredentials(await accountRequest<TokenResponse>(
       config, 'token?grant_type=password', { email, password },
     ))
-    try {
-      const checked = await getSession(next)
-      if (epoch.current !== generation) return
-      credentials.current = next
-      const company = next.identity?.user_metadata?.company_name
-      setCompanyName(typeof company === 'string' ? company.trim().slice(0, 120) : '')
-      setSession(checked)
-    } catch (error) {
-      // A valid provider session must never bypass the application's access checks.
-      void accountRequest(config, 'logout?scope=local', undefined, { token: next.token }).catch(() => undefined)
-      throw error
-    }
-  }, [config])
+    if (epoch.current !== generation) return
+    credentials.current = next
+    await verify()
+  }, [clear, config, verify])
 
   useEffect(() => {
     const current = credentials.current
@@ -202,29 +291,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const remaining = current.expiresAt - Date.now()
     const margin = current.refreshToken ? Math.min(60_000, Math.max(0, remaining / 5)) : 0
     const delay = Math.max(1000, remaining - margin)
-    const timer = window.setTimeout(async () => {
+    const timer = window.setTimeout(() => {
       if (generation !== epoch.current || credentials.current !== current) return
-      if (!current.refreshToken) { clear(expired); return }
-      try {
-        const updated = parseCredentials(await accountRequest<TokenResponse>(
-          config, 'token?grant_type=refresh_token', { refresh_token: current.refreshToken },
-        ))
-        if (generation !== epoch.current || credentials.current !== current) return
-        if (updated.identity && current.identity && updated.identity.id !== current.identity.id) {
-          clear(expired)
-          return
-        }
-        updated.identity ??= current.identity
-        credentials.current = updated
-        await refresh()
-      } catch {
-        if (generation === epoch.current) clear(expired)
-      }
+      void verify(true).catch(() => undefined)
     }, delay)
     return () => window.clearTimeout(timer)
-  }, [clear, config, refresh, session?.token])
+  }, [config, verify, session?.token])
 
-  return <AuthContext.Provider value={{ session, config, configError, feedback, loading, companyName, signIn, signOut, refresh }}>
+  return <AuthContext.Provider value={{ session, config, configError, feedback, loading, companyName, canRetry, reloadConfig, signIn, signOut, refresh }}>
     {children}
   </AuthContext.Provider>
 }
@@ -246,7 +320,7 @@ function accessMessage(member: Membership) {
 function AuthLayout({ children }: { children: ReactNode }) {
   return <div className="auth-layout">
     <aside className="auth-story">
-      <div className="auth-brand"><img src="/static/assets/original-truck-mark.png" alt="" width="44" height="44" />Dispatchly TMS</div>
+      <div className="auth-brand"><BrandMark />dispatchly</div>
       <div className="auth-intro"><h1>Every load. One workspace.</h1>
         <p>Manage shipments, delivery documents, and dispatch billing for your agency.</p>
         <div className="auth-workflow" aria-label="Dispatchly workflow">
@@ -338,7 +412,7 @@ const isRateLimit = (error: unknown) => error instanceof ProviderError && (
 )
 
 export function AuthScreen() {
-  const { session, config, configError, feedback, loading, signIn } = useAuth()
+  const { session, config, configError, feedback, loading, canRetry, reloadConfig, signIn, signOut, refresh } = useAuth()
   const [setupLink] = useState(() => {
     const value = new URLSearchParams(window.location.hash.slice(1)).get('employee_setup')
     return value && /^[A-Za-z0-9_-]{24,150}$/.test(value) ? value : null
@@ -368,6 +442,15 @@ export function AuthScreen() {
   }, [])
 
   if (session) return <Onboarding />
+  if (canRetry) return <AuthLayout>
+    <h2>Workspace access</h2>
+    <p className="error" role="alert">{feedback}</p>
+    <button className="button primary" disabled={busy} onClick={() => {
+      setBusy(true)
+      void refresh().catch(() => undefined).finally(() => setBusy(false))
+    }}>Check access again</button>
+    <button className="button" onClick={() => { setError(''); void signOut() }}>Sign out</button>
+  </AuthLayout>
   const recovery = view === 'recovery'
   const employee = view === 'employee'
   const signup = view === 'signup'
@@ -502,6 +585,7 @@ export function AuthScreen() {
     {recovery && <p className="muted">Request a reset code, then enter it with your new password.</p>}
     {(error || configError) ? <p className="feedback error" role="alert">{error || configError}</p> :
       (message || feedback) && <p className="feedback" role="status">{message || feedback}</p>}
+    {configError && <button className="button" type="button" onClick={reloadConfig}>Retry sign-in connection</button>}
     <form className="fields" onSubmit={event => void submit(event)} key={view}>
       {!employee && <label>Email address<input type="email" autoComplete="username" required maxLength={254} ref={emailField}
         disabled={busy || recoveryVerified} value={email} onChange={event => setEmail(event.target.value)} /></label>}

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Building2, ChevronRight, ClipboardCheck, CreditCard, LayoutDashboard, LogOut, Menu, Receipt, ShieldCheck, ShieldOff, Wallet } from 'lucide-react'
+import { Building2, ChevronRight, ClipboardCheck, CreditCard, LayoutDashboard, Menu, Receipt, ShieldCheck, ShieldOff, Wallet } from 'lucide-react'
 import { api, ApiError, formatDate, usd } from './api'
 import { useAuth } from './Auth'
 import { EmptyState, Metric, Modal as ArcticModal, PageHeader, StatusBadge, SuccessToast } from './ArcticUI'
+import { SidebarAccount } from './SidebarAccount'
 
 type Review = 'pending' | 'approved' | 'rejected'
 type Subscription = 'none' | 'trial' | 'active' | 'cancelled' | 'legacy'
@@ -326,11 +327,12 @@ function PlanDialog({ plans, loading, token, reload, onClose }: {
   </PlatformDialog>
 }
 
-function PlatformWorkspace({ token, showAgency, signOut, view, email }: {
-  token: string; showAgency: boolean; signOut: () => Promise<void>; view: PlatformView; email: string
+function PlatformWorkspace({ token, workspaceUnavailable, view }: {
+  token: string; workspaceUnavailable?: string; view: PlatformView
 }) {
   const [filters, setFilters] = useState<Filters>(view === 'applications' ? { query: null, review_status: 'pending' } : emptyFilters)
   const [mobile, setMobile] = useState(false)
+  const [showWorkspaceAccess, setShowWorkspaceAccess] = useState(false)
   const [page, setPage] = useState<Page | null>(null)
   const [busy, setBusy] = useState(true)
   const [plansBusy, setPlansBusy] = useState(false)
@@ -421,17 +423,22 @@ function PlatformWorkspace({ token, showAgency, signOut, view, email }: {
         <Link className={view === 'subscriptions' ? 'active' : undefined} aria-current={view === 'subscriptions' ? 'page' : undefined}
           to="/platform?view=subscriptions" onClick={() => setMobile(false)}><CreditCard size={17} aria-hidden="true" />Subscriptions</Link>
       </section></nav>
-      <div className="sidebar-footer"><small>Platform account</small><small>{email}</small></div>
+      <SidebarAccount />
     </aside>
     <div className="workspace">
       <header className="topbar">
         <button className="button icon mobile-toggle" type="button" aria-label="Platform menu" aria-controls="platform-nav"
           aria-expanded={mobile} onClick={() => setMobile(!mobile)}><Menu size={20} aria-hidden="true" /></button>
         <div className="breadcrumbs"><span>Platform</span><ChevronRight size={14} aria-hidden="true" /><span className="crumb">{current.label}</span></div>
-        <div className="toolbar">{showAgency && <Link className="button" to="/dashboard">Agency workspace</Link>}
-          <button className="button" onClick={() => void signOut()}><LogOut size={16} aria-hidden="true" />Sign out</button></div>
+        <div className="toolbar">{workspaceUnavailable
+          ? <button className="button" type="button" aria-expanded={showWorkspaceAccess}
+            aria-controls="workspace-access-message" onClick={() => setShowWorkspaceAccess(current => !current)}>Agency workspace</button>
+          : <Link className="button" to="/dashboard">Agency workspace</Link>}</div>
       </header>
       <main id="platform-main" className="content">
+        {workspaceUnavailable && <p className="feedback" id="workspace-access-message" hidden={!showWorkspaceAccess}>
+          {workspaceUnavailable}
+        </p>}
         <PageHeader title={view === 'overview' ? 'Platform Administration' : current.label} description={descriptions[view]}
           actions={(view === 'overview' || view === 'subscriptions') && <button type="button" className="button primary" onClick={() => {
           setModal({ kind: 'plans' })
@@ -493,10 +500,13 @@ function PlatformWorkspace({ token, showAgency, signOut, view, email }: {
 }
 
 export default function Platform() {
-  const { session, signOut } = useAuth()
+  const { session } = useAuth()
   const [params] = useSearchParams()
   if (!session?.platform) return null
   const view = views.find(item => item.id === params.get('view'))?.id ?? 'overview'
-  return <PlatformWorkspace key={session.userId + view} token={session.token} showAgency={session.agencies.length > 0}
-    signOut={signOut} view={view} email={session.email} />
+  const workspaceUnavailable = session.agencies.length ? undefined : session.memberships.length
+    ? 'This account has no active agency workspace. Check the agency approval, subscription and membership status.'
+    : 'This account has no agency membership. Sign in with an agency account or ask the agency owner for an invitation.'
+  return <PlatformWorkspace key={session.userId + view} token={session.token} workspaceUnavailable={workspaceUnavailable}
+    view={view} />
 }

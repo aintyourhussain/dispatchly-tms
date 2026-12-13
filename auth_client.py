@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import base64
 import json
@@ -10,6 +11,7 @@ from urllib.parse import urlsplit
 from uuid import UUID
 
 import httpx
+from supabase_http import supabase_client
 from fastapi import HTTPException, Request
 
 
@@ -62,10 +64,7 @@ async def _supabase_get(
     url, key = supabase_settings()
 
     try:
-        async with httpx.AsyncClient(
-            timeout=10,
-            follow_redirects=False,
-        ) as client:
+        async with supabase_client(10) as client:
             response = await client.get(
                 url + path,
                 headers={
@@ -83,6 +82,24 @@ async def _supabase_get(
         raise HTTPException(401, "Invalid or expired session")
 
     if response.status_code >= 400:
+        if path.startswith("/rest/v1/"):
+            try:
+                error = response.json()
+            except ValueError:
+                error = None
+            code = error.get("code") if isinstance(error, dict) else None
+            if code == "42501":
+                raise HTTPException(403, {"code": "database_access_denied", "upstream_code": code})
+            if response.status_code == 401:
+                raise HTTPException(401, "Invalid or expired session")
+            if code in {"PGRST200", "PGRST201", "PGRST204", "PGRST205", "42703", "42P01"}:
+                raise HTTPException(
+                    503,
+                    {
+                        "code": "supabase_schema_unavailable",
+                        "upstream_code": code,
+                    },
+                )
         raise HTTPException(
             503, "Agency authorization service unavailable"
         )
@@ -138,7 +155,7 @@ async def authenticated_context(request: Request) -> dict:
 
     # Query using the USER token, not a secret admin key.
     # PostgreSQL RLS restricts what this identity can see.
-    members = await _supabase_get(
+    members_result = _supabase_get(
         "/rest/v1/agency_members",
         token,
         {
@@ -148,7 +165,7 @@ async def authenticated_context(request: Request) -> dict:
         },
     )
 
-    agencies = await _supabase_get(
+    agencies_result = _supabase_get(
         "/rest/v1/agencies",
         token,
         {
@@ -156,6 +173,11 @@ async def authenticated_context(request: Request) -> dict:
             "status": "eq.active",
         },
     )
+
+    members, agencies = await asyncio.gather(members_result, agencies_result, return_exceptions=True)
+    for result in (members, agencies):
+        if isinstance(result, BaseException):
+            raise result
 
     if not isinstance(members, list) or not isinstance(agencies, list):
         raise HTTPException(

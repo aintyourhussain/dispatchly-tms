@@ -5,6 +5,7 @@ import re
 from uuid import UUID
 
 import httpx
+from supabase_http import supabase_client
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 import auth_client
@@ -38,7 +39,7 @@ async def read_invoice(request: Request, invoice_id: UUID) -> dict:
                "Accept": "application/json", "Cache-Control": "no-store", "Prefer": "count=exact"}
     iid = str(invoice_id)
 
-    async with httpx.AsyncClient(timeout=20, follow_redirects=False) as client:
+    async with supabase_client(20) as client:
         async def rows(table, params):
             try:
                 response = await client.get(f"{url.rstrip('/')}/rest/v1/{table}",
