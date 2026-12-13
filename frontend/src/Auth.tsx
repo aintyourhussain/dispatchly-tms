@@ -8,7 +8,7 @@ import { StatusBadge } from './ArcticUI'
 import './auth-platform.css'
 
 type PublicConfig = { url: string; publishable_key: string; password_recovery: boolean }
-type Identity = { id: string; email?: string; user_metadata?: { company_name?: unknown; dispatchly_employee_code?: unknown } }
+type Identity = { id: string; email?: string; user_metadata?: Record<string, unknown> }
 type TokenResponse = { access_token: string; refresh_token?: string; expires_in?: number; user?: Identity }
 type Access = { platform_admin: boolean; memberships: Membership[] }
 type Credentials = { token: string; refreshToken?: string; expiresAt: number; identity?: Identity }
@@ -20,7 +20,7 @@ type AuthState = {
   feedback: string
   companyName: string
   signIn: (email: string, password: string) => Promise<void>
-  signOut: () => Promise<void>
+  signOut: (options?: { confirmRemote: boolean }) => Promise<void>
   refresh: () => Promise<void>
 }
 
@@ -60,6 +60,7 @@ async function accountRequest<T>(
     ...(body ? { body: JSON.stringify(body) } : {}),
     cache: 'no-store',
     redirect: 'error',
+    signal: AbortSignal.timeout(20_000),
   })
   const value = await response.json().catch(() => null)
   if (!response.ok) throw new ProviderError(response.status, value?.error_code ?? value?.code)
@@ -84,6 +85,24 @@ function parseCredentials(value: TokenResponse): Credentials {
   }
 }
 
+function accountProfile(identity: Identity | undefined) {
+  const metadata = identity?.user_metadata
+  const name = [metadata?.full_name, metadata?.name].find(value => typeof value === 'string' && value.trim())
+  const fullName = typeof name === 'string' ? name.trim() : undefined
+  for (const value of [metadata?.avatar_url, metadata?.picture]) {
+    if (typeof value !== 'string') continue
+    try {
+      const url = new URL(value)
+      if (url.protocol === 'https:' && !url.username && !url.password) {
+        return { fullName, avatarUrl: url.href }
+      }
+    } catch {
+      // Use initials when there is no usable profile image.
+    }
+  }
+  return { fullName }
+}
+
 async function getSession(credentials: Credentials): Promise<Session> {
   const { token, identity } = credentials
   // This must succeed before checking agency memberships. Missing platform setup fails closed.
@@ -103,6 +122,7 @@ async function getSession(credentials: Credentials): Promise<Session> {
   const permitted = new Set(context.memberships.filter(member => member.accessible === true).map(member => member.id))
   return {
     token, userId, email: profile?.email || identity?.email || '',
+    ...accountProfile(identity),
     platform: context.platform_admin, memberships: context.memberships,
     agencies: (profile?.agencies || []).filter(agency => permitted.has(agency.id)),
   }
@@ -149,7 +169,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (credentials.current && expiredToken === credentials.current.token) clear(expired)
   }), [clear])
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (options?: { confirmRemote: boolean }) => {
+    if (options?.confirmRemote && config && credentials.current) {
+      const generation = epoch.current
+      const token = credentials.current.token
+      try {
+        await accountRequest(config, 'logout?scope=local', undefined, { token })
+      } catch (error) {
+        if (!(error instanceof ProviderError && error.status === 401)) throw error
+      }
+      if (epoch.current === generation) clear('You’ve been signed out.')
+      return
+    }
     const token = clear('You’ve been signed out.')
     if (config && token) {
       await accountRequest(config, 'logout?scope=local', undefined, { token }).catch(() => undefined)
@@ -215,6 +246,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return
         }
         updated.identity ??= current.identity
+        if (updated.identity && !updated.identity.user_metadata && current.identity?.user_metadata) {
+          updated.identity = { ...updated.identity, user_metadata: current.identity.user_metadata }
+        }
         credentials.current = updated
         await refresh()
       } catch {

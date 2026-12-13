@@ -1,7 +1,7 @@
 import { Component, useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Building2, ChartNoAxesCombined, ChevronDown, ChevronRight, CircleHelp, ClipboardList, FileCheck2, LayoutDashboard,
-  LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Truck, UserRound, Users, Receipt, BriefcaseBusiness } from 'lucide-react'
+  Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Truck, UserRound, Users, Receipt, BriefcaseBusiness } from 'lucide-react'
 import { api, type Agency, type Role, type Scope, type Session } from './api'
 import { AuthScreen, useAuth } from './Auth'
 import Dashboard from './Dashboard'
@@ -9,6 +9,7 @@ import Operations from './Operations'
 import Finance from './Finance'
 import Platform from './Platform'
 import { PageHeader } from './ArcticUI'
+import { SidebarAccount } from './SidebarAccount'
 
 export const operationsRoles: readonly Role[] = ['owner', 'manager', 'dispatcher', 'accountant']
 export const financeRoles: readonly Role[] = ['owner', 'manager', 'accountant']
@@ -53,7 +54,7 @@ function Help({ role }: { role: Role }) {
 }
 
 function Workspace({ session }: { session: Session }) {
-  const { signOut, refresh } = useAuth()
+  const { refresh } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [selected, select] = useState('')
@@ -119,7 +120,7 @@ function Workspace({ session }: { session: Session }) {
         {group.items.map(({ path, name, Icon }) => <NavLink key={path} to={`/${path}`} aria-label={name} title={name} onClick={() => setMobile(false)}>
           <Icon size={17} aria-hidden="true" /><span>{name}</span>
         </NavLink>)}</section>)}</nav>
-      <div className="sidebar-footer"><small>Signed in as</small><small>{session.email}</small></div>
+      <SidebarAccount />
     </aside>
     <div className="workspace">
       <header className="topbar">
@@ -134,7 +135,6 @@ function Workspace({ session }: { session: Session }) {
             <div className="account-menu card"><small>{session.email}</small>
               <Link to="/settings" onClick={event => { event.currentTarget.closest('details')!.open = false }}>Settings</Link>
               {session.platform && <Link to="/platform"><ShieldCheck size={15} />Platform Administration</Link>}
-              <button onClick={() => void signOut()} className="button"><LogOut size={15} />Sign out</button>
             </div></details>
         </div>
       </header>

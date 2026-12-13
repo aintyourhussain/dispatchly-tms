@@ -66,10 +66,15 @@ def handle(route, client):
         })
     status = 200
     if path == "/auth/v1/token":
+        metadata = {"full_name": "Platform Administrator" if state["platform"] else "Morgan Rivera"}
         result = {"access_token": "mock-access", "refresh_token": "mock-refresh", "expires_in": 3600,
-                  "user": {"id": U, "email": "owner@dispatchly.test"}}
+                  "user": {"id": U, "email": "owner@dispatchly.test", "user_metadata": metadata}}
     elif path == "/auth/v1/logout":
+        state["logout_calls"] = state.get("logout_calls", 0) + 1
+        assert url.query == "scope=local"
         result = {}
+        if state.get("logout_unavailable"):
+            status = 503
     elif path == "/auth/v1/verify":
         assert json.loads(route.request.post_data)["type"] == "invite"
         result = {"access_token":"employee-setup-token","user":{"id":U,"email":"employee@dispatchly.test",
@@ -259,6 +264,20 @@ def login(page):
     page.get_by_label("Email address").fill("owner@dispatchly.test")
     page.get_by_label("Password", exact=True).fill("sample-test-password")
     page.locator('form button[type="submit"], form button:not([type])').filter(has_text="Sign in").click()
+
+
+def open_sign_out(page):
+    account = page.get_by_role("region", name="Signed-in account")
+    if not account.is_visible():
+        page.locator("button.mobile-toggle").click()
+    account.get_by_role("button", name="Sign out", exact=True).click()
+    return page.get_by_role("dialog", name="Sign out?")
+
+
+def sign_out(page):
+    open_sign_out(page).get_by_role("button", name="Sign out", exact=True).click()
+    expect(page.get_by_role("heading", name="Sign in to Dispatchly")).to_be_visible()
+    expect(page).to_have_url(BASE + "/")
 
 
 def main():
@@ -479,8 +498,22 @@ def main():
         expect(page.get_by_role("heading", name="POD Management", exact=True)).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         photo("react-mobile-pod")
-        page.get_by_text("My Account", exact=True).click()
-        page.get_by_role("button", name="Sign out").click()
+        dialog = open_sign_out(page)
+        page.keyboard.press("Escape")
+        expect(dialog).to_have_count(0)
+        account = page.get_by_role("region", name="Signed-in account")
+        expect(account.get_by_text("Morgan Rivera", exact=True)).to_be_visible()
+        expect(account.get_by_text("owner@dispatchly.test", exact=True)).to_be_visible()
+        expect(account.locator(".sidebar-account-avatar")).to_have_text("MR")
+        state["logout_unavailable"] = True
+        dialog = open_sign_out(page)
+        calls_before = state.get("logout_calls", 0)
+        dialog.get_by_role("button", name="Sign out", exact=True).evaluate("(button) => { button.click(); button.click() }")
+        expect(dialog.get_by_role("alert")).to_contain_text("Sign-out could not be confirmed")
+        assert state["logout_calls"] == calls_before + 1
+        state["logout_unavailable"] = False
+        dialog.get_by_role("button", name="Sign out", exact=True).click()
+        expect(page).to_have_url(BASE + "/")
         expect(page.get_by_role("heading", name="Sign in to Dispatchly")).to_be_visible()
 
         page.set_viewport_size({"width": 1440, "height": 950})
@@ -488,8 +521,7 @@ def main():
         login(page)
         expect(page).to_have_url(BASE + "/dashboard")
         expect(page.get_by_role("navigation", name="Platform navigation")).to_have_count(0)
-        page.get_by_text("My Account", exact=True).click()
-        page.get_by_role("button", name="Sign out").click()
+        sign_out(page)
 
         state["onboarding"] = True
         login(page)
@@ -503,6 +535,9 @@ def main():
         page.goto(BASE + "/platform")
         login(page)
         expect(page.get_by_role("heading", name="Platform Administration")).to_be_visible()
+        account = page.get_by_role("region", name="Signed-in account")
+        expect(account.get_by_text("Platform Administrator", exact=True)).to_be_visible()
+        expect(account.locator(".sidebar-account-avatar")).to_have_text("PA")
         expect(page.get_by_role("heading", name="Subscription finances")).to_be_visible()
         photo("react-platform")
         platform_nav = page.get_by_role("navigation", name="Platform navigation")

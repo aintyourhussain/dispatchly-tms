@@ -7,6 +7,7 @@ export type Membership = {
 }
 export type Session = {
   token: string; userId: string; email: string; agencies: Agency[]; platform: boolean; memberships: Membership[]
+  fullName?: string; avatarUrl?: string
 }
 export type Scope = { token: string; agency: string; role: Role; userId: string }
 
